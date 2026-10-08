@@ -1,17 +1,11 @@
-/* iGeek @version 0.x
-@link    https://github.com/KabukiStarship/iGeek.git
-@file    /_Seams/release.inl
-@author  Cale McCollough <https://cookingwithcale.org>
-@license Copyright (C) 2015-21 Kabuki Starship (TM) <kabukistarship.com>;
-This Source Code Form is subject to the terms of the Mozilla Public License,
-v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain
-one at <https://mozilla.org/MPL/2.0/>. */
+// Copyright AStarship <https://astarship.net>.
+
 #pragma once
 #include <_Config.h>
 #if SEAM == IGEEK_RELEASE
-#include "_Debug.inl"
+#include "_Debug.hxx"
 #else
-#include "_Release.inl"
+#include "_Release.hxx"
 #endif
 namespace _ {
 
