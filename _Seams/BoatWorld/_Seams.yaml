@@ -1,0 +1,15 @@
+# _Seams.yaml — BoatWorld module seams.
+# Must list exactly the .hxx units present in this folder; the
+# contiguous global seam numbering is derived from module order in
+# the root _Seams.yaml.
+
+engine: ["../../Worlds/BoatWorld/Tests.hxx"]
+seams:
+  - name: _iGeekBoatWorldCore
+    depends: [_iGeekCore]
+    file: 01.Core.hxx
+    label: "Testing BoatWorld core..."
+  - name: _iGeekBoatWorldRelease
+    depends: [_iGeekBoatWorldCore]
+    file: 02.Release.hxx
+    label: "Testing BoatWorld release..."

@@ -9,7 +9,7 @@
 #include "Core/01.Core.hxx"
 #include "Core/02.Release.hxx"
 #include "MazeWorld/_Tests.hxx"
-#include "ArmWorld/_Tests.hxx"
+#include "ArmWorld2D/_Tests.hxx"
 #include "BikeWorld/_Tests.hxx"
 #include "CarWorld/_Tests.hxx"
 #include "CardsWorld/_Tests.hxx"
@@ -31,7 +31,7 @@ using namespace iGeek;
     iGeekTest::JobQueue,
     iGeekTest::Release,
     MazeWorldTest::MazeWorld,
-    ArmWorldTest::ArmWorld,
+    Arm2DTest::Arm2D,
     BikeWorldTest::BikeWorld,
     CarWorldTest::CarWorld,
     CardsWorldTest::CardsWorld,

@@ -1,0 +1,82 @@
+# _Seams.yaml — ROOT: module list (build-up order).
+#
+# The module order here defines the contiguous global seam numbering, so it
+# must match the _Seams.cpp include order. Each module folder owns a
+# _Seams.yaml listing exactly the .hxx units it contains.
+#
+# There is no generator in the tree: Hatch/SyncSeams.py is referenced by
+# history but is absent, so _Seams.cpp is hand-maintained. Reconcile this
+# file and the module files by hand until that tool lands.
+#
+# Regenerate: python3 Hatch/SyncSeams.py _Seams.yaml  (tool missing)
+
+project: iGeek
+mode: igeek
+release_module: TerminalWorld
+
+# Root-level seam gating the Environment/EnvironmentManifest headers. It has
+# no module folder because its code lives at the iGeek root, not under ./.
+standalone_seams:
+  - name: _iGeekEnvironmentCore
+    depends: [_iGeekTypingWorldRelease]
+    headers: [../Environment.h, ../EnvironmentManifest.h, ../EnvironmentManifest.hpp]
+    label: "Testing Gym manifest..."
+
+modules:
+  - name: Core
+    folder: ./Core
+    label: "Core module"
+  - name: MazeWorld
+    folder: ./MazeWorld
+    label: "MazeWorld module"
+  - name: ArmWorld2D
+    folder: ./ArmWorld2D
+    label: "ArmWorld2D module"
+  - name: BikeWorld
+    folder: ./BikeWorld
+    label: "BikeWorld module"
+  - name: CarWorld
+    folder: ./CarWorld
+    label: "CarWorld module"
+  - name: PsiArmWorld
+    folder: ./PsiArmWorld
+    label: "PsiArmWorld module"
+  - name: CardsWorld
+    folder: ./CardsWorld
+    label: "CardsWorld module"
+  - name: Classical
+    folder: ./Classical
+    label: "Classical module"
+  - name: PacWorld
+    folder: ./PacWorld
+    label: "PacWorld module"
+  - name: PolygonWorld
+    folder: ./PolygonWorld
+    label: "PolygonWorld module"
+  - name: PrisonerWorld
+    folder: ./PrisonerWorld
+    label: "PrisonerWorld module"
+  - name: SpaceWorld
+    folder: ./SpaceWorld
+    label: "SpaceWorld module"
+  - name: SudokuWorld
+    folder: ./SudokuWorld
+    label: "SudokuWorld module"
+  - name: TileWorld
+    folder: ./TileWorld
+    label: "TileWorld module"
+  - name: TypingWorld
+    folder: ./TypingWorld
+    label: "TypingWorld module"
+  - name: Gym
+    folder: ./Gym
+    label: "Gym module"
+  - name: TerminalWorld
+    folder: ./TerminalWorld
+    label: "TerminalWorld module (release)"
+  - name: BoatWorld
+    folder: ./BoatWorld
+    label: "BoatWorld module"
+  - name: BodyWorld
+    folder: ./BodyWorld
+    label: "BodyWorld module"

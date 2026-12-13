@@ -1,0 +1,15 @@
+# _Seams.yaml — ArmWorld2D module seams.
+# Must list exactly the .hxx units present in this folder; the
+# contiguous global seam numbering is derived from module order in
+# the root _Seams.yaml.
+
+engine: ["../../Worlds/Arm2D/ArmGym.hxx"]
+seams:
+  - name: _iGeekArm2DCore
+    depends: [_iGeekCore]
+    file: 01.Core.hxx
+    label: "Testing ArmWorld2D core..."
+  - name: _iGeekArm2DRelease
+    depends: [_iGeekArm2DCore]
+    file: 02.Release.hxx
+    label: "Testing ArmWorld2D release..."

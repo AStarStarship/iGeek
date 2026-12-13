@@ -69,7 +69,7 @@ class PacWorldEnv : public Environment {
   PacWorldEnv(ISC columns, ISC rows, IUD seed);
   ~PacWorldEnv();
 
-  /* iGeek Env interface. */
+  /* iGeek Environment interface. */
   virtual FPC ComputeReward(Crabs* crabs, EnvironmentGoal achieved_goal,
                             EnvironmentGoal desired_goal, const CHA* info);
   virtual ISC EnvironmentCount() { return 1; }
@@ -144,7 +144,7 @@ class PacWorldGym : public Gym {
   void ResetBatch() override;
   void StepBatch() override;
 
-  PacWorldEnv& Env(ISC i) { return *pacs_[i]; }
+  PacWorldEnv& Environment(ISC i) { return *pacs_[i]; }
 
  private:
   PacWorldEnv* pacs_[GymEnvMax];   //< NOT envs_: that name is Gym's Environment* batch.

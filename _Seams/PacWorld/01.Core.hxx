@@ -62,9 +62,9 @@ inline const CHA* Core(const CHA* args) {
   {
     PacWorldGym gym(8, 11, 11, 7);
     /* Manifest contract: the in-Room contract for a joining agent. */
-    _DCheck(EnvironmentManifestValidate(&gym.Env(0).Manifest()),
+    _DCheck(EnvironmentManifestValidate(&gym.Environment(0).Manifest()),
             "PacWorld manifest validates");
-    _DCheck(TSEquals(gym.Env(0).Manifest().name, "pacworld") != _NilP,
+    _DCheck(TSEquals(gym.Environment(0).Manifest().name, "pacworld") != _NilP,
             "PacWorld manifest name == pacworld");
     TLinearPolicy pol(PacWorldEnv::ObservationLength, PacWorldEnv::ActionCount, 11);
     pol.SetLearnRate(0.1f);

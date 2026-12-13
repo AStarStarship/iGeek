@@ -5,10 +5,41 @@
 # Agent files
 _Agent/
 
+# Internal design drafts (never publish)
+Docs/
+
+# Dev build scripts and notes carrying private local paths (content, not name)
+WebGL/build_*_webgl.sh
+Worlds/BodyWorld/MuJoCo/BodyWorldMj.cpp
+Worlds/Terminal/WebGL/README.md
+
+# Internal handoff notes (never publish)
+*Handoff*.md
+
+# World builder (GenerateCity + energy-surface planner + generated city data) lives
+# in a separate private repo; never publish it from iGeek.
+GenerateCity*.py
+CityGeometryManifest.json
+Worlds/Car/
+
+# Cross-project private export (never publish)
+Worlds/Bando/Inspector/Cohort/
+
+# Local build/run output (machine-local, never publish)
+build_armcheck/
+CMakeCache.txt
+CMakeFiles/
+*.igkt
+*.parity_ref.csv
+Worlds/Bando/Inspector/Traces/
+Worlds/Bando/Inspector/Results/
+Worlds/BodyWorld/Viewer/bodyworld_trace.json
+
 # Build files
 _Seams/build/
 _Seams/build_core/
 _Seams/cmake_install.cmake
+build*/
 
 # User-specific files
 *.suo

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BodyWorld - sagittal biped</title>
+<style>
+  body { margin: 0; background: #0d1117; color: #c9d1d9; font: 13px/1.4 ui-monospace, monospace; }
+  header { padding: 10px 16px; border-bottom: 1px solid #21262d; display: flex; gap: 18px; align-items: baseline; }
+  h1 { font-size: 15px; margin: 0; font-weight: 600; color: #58a6ff; }
+  #hud span { margin-right: 14px; }
+  .v { color: #7ee787; }
+  main { display: flex; gap: 16px; padding: 12px 16px; }
+  canvas { background: #161b22; border: 1px solid #21262d; border-radius: 6px; }
+  #side { width: 300px; }
+  button { background: #238636; border: 0; color: #fff; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+  small { color: #8b949e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>BodyWorld</h1>
+  <div id="hud">
+    <span>frame <b class="v" id="frame">-</b></span>
+    <span>pelvis z <b class="v" id="pz">-</b> m</span>
+    <span>pitch <b class="v" id="pitch">-</b> rad</span>
+    <span>contacts <b class="v" id="contacts">-</b></span>
+    <span>status <b class="v" id="status">-</b></span>
+  </div>
+</header>
+<main>
+  <canvas id="cv" width="720" height="560"></canvas>
+  <div id="side">
+    <p><small>7 bodies, 9 DoF (x, z, pitch + hip/knee/ankle per leg), penalty ground
+    contact, PD servos inside the model. Trace written by the C++ sim.</small></p>
+    <p><button onclick="rerun()">Re-run 800 frames</button></p>
+    <p><small id="note"></small></p>
+  </div>
+</main>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const SCALE = 230, ORIGIN_Y = 520, ORIGIN_X = 360;
+let trace = null, i = 0, playing = true;
+
+function px(x, z) { return [ORIGIN_X + x * SCALE, ORIGIN_Y - z * SCALE]; }
+
+function line(a, b, w, color) {
+  const A = px(a[0], a[1]), B = px(b[0], b[1]);
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+}
+
+function draw(f) {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = '#30363d'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, ORIGIN_Y); ctx.lineTo(cv.width, ORIGIN_Y); ctx.stroke();
+
+  const x = f[0], z = f[1], pitch = f[2];
+  const pelvis = [x, z], torsoTop = [x + 0.6 * Math.sin(pitch), z + 0.6 * Math.cos(pitch)];
+  const kneeL = [f[9], f[10]], ankleL = [f[11], f[12]], toeL = [f[13], f[14]];
+  const kneeR = [f[15], f[16]], ankleR = [f[17], f[18]], toeR = [f[19], f[20]];
+  const hipL = [x - 0.10, z], hipR = [x + 0.10, z];
+
+  line(hipL, kneeL, 10, '#58a6ff'); line(kneeL, ankleL, 8, '#58a6ff'); line(ankleL, toeL, 5, '#9ecbff');
+  line(hipR, kneeR, 10, '#f778ba'); line(kneeR, ankleR, 8, '#f778ba'); line(ankleR, toeR, 5, '#ffb3d9');
+  line(pelvis, torsoTop, 16, '#7ee787');
+  ctx.fillStyle = '#e6edf3';
+  ctx.beginPath(); ctx.arc(...px(torsoTop[0], torsoTop[1]), 5, 0, 7); ctx.fill();
+
+  document.getElementById('frame').textContent = i;
+  document.getElementById('pz').textContent = z.toFixed(3);
+  document.getElementById('pitch').textContent = pitch.toFixed(3);
+  document.getElementById('contacts').textContent = f[21];
+}
+
+function tick() {
+  if (trace && trace.frames.length) {
+    if (playing) { i = (i + 1) % trace.frames.length; draw(trace.frames[i]); }
+  }
+  requestAnimationFrame(tick);
+}
+
+function load() {
+  fetch('/api/trace').then(r => r.json()).then(t => {
+    trace = t; i = 0;
+    const names = ['running', 'fallen', 'timeout', 'invalid'];
+    document.getElementById('status').textContent =
+      (names[t.status] || t.status) + ' (' + t.frames_run + ' frames, min_z ' + t.min_z.toFixed(3) + ')';
+  }).catch(e => { document.getElementById('note').textContent = 'trace load failed: ' + e; });
+}
+
+function rerun() {
+  playing = false;
+  document.getElementById('note').textContent = 'running C++ sim...';
+  fetch('/api/rerun?frames=800').then(r => r.json()).then(j => {
+    document.getElementById('note').textContent = j.stdout || j.error || '';
+    load(); playing = true;
+  });
+}
+
+load(); tick();
+</script>
+</body>
+</html>

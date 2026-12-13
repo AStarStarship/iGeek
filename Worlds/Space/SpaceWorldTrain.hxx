@@ -2,7 +2,7 @@
 #pragma once
 #ifndef _iGeekSpaceWorldSpaceWorldTrainHXX
 #define _iGeekSpaceWorldSpaceWorldTrainHXX
-// spaceworld_train.cpp — PPO trainer like armworld_train.cpp.
+// spaceworld_train.cpp — PPO trainer like armworld2d_train.cpp.
 // PPO (Proximal Policy Optimization) training for spacecraft attitude control.
 
 #include "SpaceConfig.h"

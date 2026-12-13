@@ -75,7 +75,7 @@ def _handle_cd(state):
     else:
       state.cwd = '/'.join(parts_cwd[:-1]) or '/'
   elif dir_arg.startswith('/'):
-    state.cwd = dir_arg if dir_arg else '/home/astar'
+    state.cwd = dir_arg if dir_arg else '/home/user'
   # Relative paths: no real filesystem to navigate, keep current cwd
   state.print_at(state.cwd)
 
@@ -95,7 +95,7 @@ class TermState:
     self.screen = [' '] * TermScreenBytes
     self.cursor_row = 0
     self.cursor_col = 0
-    self.cwd = '/home/astar'
+    self.cwd = '/home/user'
     self.line = ''
     self.line_len = 0
     self.history = [0] * TermHistoryMax
@@ -107,7 +107,7 @@ class TermState:
     self.screen = [' '] * TermScreenBytes
     self.cursor_row = 0
     self.cursor_col = 0
-    self.cwd = '/home/astar'
+    self.cwd = '/home/user'
     self.line = ''
     self.line_len = 0
     self.history = [0] * TermHistoryMax

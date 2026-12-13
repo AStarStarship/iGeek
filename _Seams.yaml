@@ -29,9 +29,9 @@ modules:
   - name: MazeWorld
     folder: _Seams/MazeWorld
     label: "MazeWorld module"
-  - name: ArmWorld
-    folder: _Seams/ArmWorld
-    label: "ArmWorld module"
+  - name: Arm2D
+    folder: _Seams/Arm2D
+    label: "Arm2D module"
   - name: BikeWorld
     folder: _Seams/BikeWorld
     label: "BikeWorld module"
@@ -68,6 +68,12 @@ modules:
   - name: Gym
     folder: _Seams/Gym
     label: "Gym module"
+  - name: BoatWorld
+    folder: _Seams/BoatWorld
+    label: "BoatWorld module"
+  - name: DroneWorld2D
+    folder: _Seams/DroneWorld2D
+    label: "DroneWorld2D module"
   - name: TerminalWorld
     folder: _Seams/TerminalWorld
     label: "TerminalWorld module (release)"

@@ -37,10 +37,10 @@ set(ARM_PRELUDE "${ARM_SEAM_DEFINES}\n
 #include <CrabsTK/Exo/_Package.hxx>
 #include \"${CMAKE_CURRENT_SOURCE_DIR}/../EnvironmentManifest.hxx\"
 #include \"${CMAKE_CURRENT_SOURCE_DIR}/../Environment.hxx\"
-#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm/ArmWorld.hxx\"
+#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm2D/ArmWorld2D.hxx\"
 ")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ArmHeadless.cpp"
-     "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm/Arm2DDemoHeadless.cpp\"\n")
+     "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm2D/Arm2DDemoHeadless.cpp\"\n")
 add_executable(ArmHeadless "${CMAKE_CURRENT_BINARY_DIR}/ArmHeadless.cpp")
 
 # --- windowed demo ----------------------------------------------------------
@@ -55,7 +55,7 @@ if (PkgConfig_FOUND)
 endif ()
 if (SDL3_FOUND AND OPENGL_FOUND)
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/Arm2DGui.cpp"
-       "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm/Arm2DWebGL.hxx\"\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm/Arm2DDemoMain.cpp\"\n")
+       "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm2D/Arm2DWebGL.hxx\"\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm2D/Arm2DDemoMain.cpp\"\n")
   add_executable(Arm2DGui "${CMAKE_CURRENT_BINARY_DIR}/Arm2DGui.cpp")
   target_link_libraries(Arm2DGui PRIVATE PkgConfig::SDL3 OpenGL::GL)
   message(STATUS "Arm2DGui enabled (SDL3 + OpenGL found)")
@@ -67,6 +67,27 @@ enable_testing()
 add_test(NAME ArmHeadless COMMAND ArmHeadless)
 
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ArmPhysicsChecks.cpp"
-     "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/ArmWorld/PhysicsChecks.cpp\"\n")
+     "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/Arm2D/PhysicsChecks.cpp\"\n")
 add_executable(ArmPhysicsChecks "${CMAKE_CURRENT_BINARY_DIR}/ArmPhysicsChecks.cpp")
 add_test(NAME ArmPhysicsChecks COMMAND ArmPhysicsChecks)
+
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/PsiArmWorldChecks.cpp"
+     "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm/ArmWorld.hxx\"\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/Arm/PhysicsChecks.cpp\"\n")
+add_executable(PsiArmWorldChecks "${CMAKE_CURRENT_BINARY_DIR}/PsiArmWorldChecks.cpp")
+add_test(NAME PsiArmWorldChecks COMMAND PsiArmWorldChecks)
+
+# --- BoatWorld headless ----------------------------------------------------
+# Same single-TU rule as ArmHeadless: the sim and a throughput benchmark in one
+# TU, no window/GPU dependency. The open-loop harness is an interface/physics
+# check, not an autopilot.
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/BoatHeadless.cpp"
+     "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Boat/BoatHeadless.cpp\"\n")
+add_executable(BoatHeadless "${CMAKE_CURRENT_BINARY_DIR}/BoatHeadless.cpp")
+add_test(NAME BoatHeadless COMMAND BoatHeadless)
+
+# Standalone run of the BoatWorld RunAllTests suite, so the world verifies
+# independently of the full seam rollup.
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/BoatWorldChecks.cpp"
+     "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/BoatWorld/BoatWorldChecks.cpp\"\n")
+add_executable(BoatWorldChecks "${CMAKE_CURRENT_BINARY_DIR}/BoatWorldChecks.cpp")
+add_test(NAME BoatWorldChecks COMMAND BoatWorldChecks)

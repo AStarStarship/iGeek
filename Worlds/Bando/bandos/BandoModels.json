@@ -1,0 +1,2405 @@
+{
+  "schema": "DroneWorld.BandoModels.v1",
+  "units": "meters",
+  "angles": "degrees; pitch is optional and rotates about local y before yaw",
+  "primitive_contract": "center=[x,y,z], box dims={x,y,z}, cylinder/cone/rod dims={r,h}; hollow cylinders add inner_r",
+  "render_contract": "scene objects retain visual kind and add primitive=box|cylinder|cone|rod; hollow cylinders carry inner_radius/open_top/open_bottom",
+  "models": [
+    {
+      "id": "AbandonedFactory",
+      "footprint": [
+        13.5,
+        8.7
+      ],
+      "height": 11.6,
+      "notes": "Three interior floors, open window gaps, broken roof; open-top/open-bottom chimney dive tunnel.",
+      "chimney_bore_diameter_m": 2.6,
+      "primitives": [
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            0.0,
+            0.12
+          ],
+          "dims": {
+            "x": 8.8,
+            "y": 8.2,
+            "z": 0.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#686b6d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "interior_floor"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            0.0,
+            3.0
+          ],
+          "dims": {
+            "x": 8.8,
+            "y": 8.2,
+            "z": 0.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#686b6d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "interior_floor"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            0.0,
+            6.0
+          ],
+          "dims": {
+            "x": 8.8,
+            "y": 8.2,
+            "z": 0.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#686b6d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "interior_floor"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            -4.2,
+            0.45
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            -4.2,
+            2.75
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            -4.2,
+            3.45
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            -4.2,
+            5.75
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            -4.2,
+            6.45
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            -4.2,
+            8.75
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.45,
+            -4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -3.9,
+            -4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -1.2,
+            -4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            1.0,
+            -4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.25,
+            -4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            4.2,
+            0.45
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            4.2,
+            2.75
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            4.2,
+            3.45
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            4.2,
+            5.75
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            4.2,
+            6.45
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.1,
+            4.2,
+            8.75
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.24,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.45,
+            4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -3.9,
+            4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -1.2,
+            4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            1.0,
+            4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.25,
+            4.2,
+            4.5
+          ],
+          "dims": {
+            "x": 0.3,
+            "y": 0.28,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            0.0,
+            0.45
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            0.0,
+            2.75
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            0.0,
+            3.45
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            0.0,
+            5.75
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            0.0,
+            6.45
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            0.0,
+            8.75
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            -4.05,
+            4.5
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.3,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            -1.35,
+            4.5
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.3,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            1.35,
+            4.5
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.3,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.6,
+            4.05,
+            4.5
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.3,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            0.0,
+            0.45
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            0.0,
+            2.75
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            0.0,
+            3.45
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            0.0,
+            5.75
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            0.0,
+            6.45
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            0.0,
+            8.75
+          ],
+          "dims": {
+            "x": 0.24,
+            "y": 8.4,
+            "z": 0.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#847d72",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            -4.05,
+            4.5
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.3,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            -1.35,
+            4.5
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.3,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            1.35,
+            4.5
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.3,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            4.05,
+            4.5
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.3,
+            "z": 9.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#777065",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "window_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -4.8,
+            -2.2,
+            9.08
+          ],
+          "dims": {
+            "x": 3.4,
+            "y": 3.6,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#5f6262",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "broken_roof"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -0.3,
+            2.4,
+            9.08
+          ],
+          "dims": {
+            "x": 4.6,
+            "y": 3.2,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#5f6262",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "broken_roof"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            1.3,
+            -2.8,
+            9.08
+          ],
+          "dims": {
+            "x": 2.0,
+            "y": 2.2,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#5f6262",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "broken_roof"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            4.8,
+            2.0,
+            5.8
+          ],
+          "dims": {
+            "r": 1.8,
+            "h": 11.6,
+            "inner_r": 1.3
+          },
+          "yaw": 0.0,
+          "rgba8": "#75685d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "hollow": true,
+            "open_top": true,
+            "open_bottom": true,
+            "bore_diameter_m": 2.6,
+            "role": "chimney_shaft"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            -2.1,
+            -1.0,
+            9.35
+          ],
+          "dims": {
+            "r": 0.07,
+            "h": 8.4
+          },
+          "yaw": 0.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "exposed_roof_truss"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            -2.1,
+            1.0,
+            9.35
+          ],
+          "dims": {
+            "r": 0.07,
+            "h": 8.4
+          },
+          "yaw": 0.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "exposed_roof_truss"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            -4.0,
+            0.0,
+            9.42
+          ],
+          "dims": {
+            "r": 0.07,
+            "h": 7.6
+          },
+          "yaw": 90.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "exposed_roof_truss"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            0.2,
+            0.0,
+            9.42
+          ],
+          "dims": {
+            "r": 0.07,
+            "h": 7.6
+          },
+          "yaw": 90.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "exposed_roof_truss"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ParkingGarage",
+      "footprint": [
+        12.0,
+        10.0
+      ],
+      "height": 7.3,
+      "notes": "Open column skeleton, split slabs, ramp wells, two inclined ramps and landings.",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            0.0,
+            0.12
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 10.0,
+            "z": 0.24
+          },
+          "yaw": 0.0,
+          "rgba8": "#65696b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "ground_slab"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -5.4,
+            -4.4,
+            3.3
+          ],
+          "dims": {
+            "x": 0.42,
+            "y": 0.42,
+            "z": 6.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#858583",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "column"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -5.4,
+            4.4,
+            3.3
+          ],
+          "dims": {
+            "x": 0.42,
+            "y": 0.42,
+            "z": 6.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#858583",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "column"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            -4.4,
+            3.3
+          ],
+          "dims": {
+            "x": 0.42,
+            "y": 0.42,
+            "z": 6.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#858583",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "column"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            4.4,
+            3.3
+          ],
+          "dims": {
+            "x": 0.42,
+            "y": 0.42,
+            "z": 6.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#858583",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "column"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            5.4,
+            -4.4,
+            3.3
+          ],
+          "dims": {
+            "x": 0.42,
+            "y": 0.42,
+            "z": 6.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#858583",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "column"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            5.4,
+            4.4,
+            3.3
+          ],
+          "dims": {
+            "x": 0.42,
+            "y": 0.42,
+            "z": 6.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#858583",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "column"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            -3.0,
+            3.3
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 4.0,
+            "z": 0.22
+          },
+          "yaw": 0.0,
+          "rgba8": "#777b7d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "split_floor_slab"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            3.0,
+            3.3
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 4.0,
+            "z": 0.22
+          },
+          "yaw": 0.0,
+          "rgba8": "#777b7d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "split_floor_slab"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            4.8,
+            0.0,
+            3.3
+          ],
+          "dims": {
+            "x": 2.4,
+            "y": 2.0,
+            "z": 0.22
+          },
+          "yaw": 0.0,
+          "rgba8": "#777b7d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "ramp_landing"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            -4.9,
+            3.7199999999999998
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 0.16,
+            "z": 0.65
+          },
+          "yaw": 0.0,
+          "rgba8": "#696d6f",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "parapet"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            4.9,
+            3.7199999999999998
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 0.16,
+            "z": 0.65
+          },
+          "yaw": 0.0,
+          "rgba8": "#696d6f",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "parapet"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            -3.0,
+            6.55
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 4.0,
+            "z": 0.22
+          },
+          "yaw": 0.0,
+          "rgba8": "#777b7d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "split_floor_slab"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            3.0,
+            6.55
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 4.0,
+            "z": 0.22
+          },
+          "yaw": 0.0,
+          "rgba8": "#777b7d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "split_floor_slab"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -4.8,
+            0.0,
+            6.55
+          ],
+          "dims": {
+            "x": 2.4,
+            "y": 2.0,
+            "z": 0.22
+          },
+          "yaw": 0.0,
+          "rgba8": "#777b7d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "ramp_landing"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            -4.9,
+            6.97
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 0.16,
+            "z": 0.65
+          },
+          "yaw": 0.0,
+          "rgba8": "#696d6f",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "parapet"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            4.9,
+            6.97
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 0.16,
+            "z": 0.65
+          },
+          "yaw": 0.0,
+          "rgba8": "#696d6f",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "parapet"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            0.0,
+            1.72
+          ],
+          "dims": {
+            "x": 8.4,
+            "y": 2.0,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#5f6467",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "ramp"
+          },
+          "pitch": 21.8
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            0.0,
+            4.96
+          ],
+          "dims": {
+            "x": 8.4,
+            "y": 2.0,
+            "z": 0.18
+          },
+          "yaw": 180.0,
+          "rgba8": "#5f6467",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "ramp"
+          },
+          "pitch": 21.8
+        },
+        {
+          "kind": "rod",
+          "center": [
+            -5.0,
+            0.0,
+            6.9
+          ],
+          "dims": {
+            "r": 0.06,
+            "h": 9.4
+          },
+          "yaw": 90.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "open_roof_beam"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            0.0,
+            0.0,
+            6.9
+          ],
+          "dims": {
+            "r": 0.06,
+            "h": 9.4
+          },
+          "yaw": 90.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "open_roof_beam"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            5.0,
+            0.0,
+            6.9
+          ],
+          "dims": {
+            "r": 0.06,
+            "h": 9.4
+          },
+          "yaw": 90.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "open_roof_beam"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ChimneyWarehouse",
+      "footprint": [
+        12.3,
+        12.0
+      ],
+      "height": 11.0,
+      "notes": "Single big hall with open door/window gaps, roof holes and two hollow chimney shells.",
+      "chimney_bore_diameter_m": 2.5,
+      "primitives": [
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            -1.8,
+            0.12
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 8.0,
+            "z": 0.24
+          },
+          "yaw": 0.0,
+          "rgba8": "#646766",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "hall_floor"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            -5.8,
+            4.0
+          ],
+          "dims": {
+            "x": 12.0,
+            "y": 0.25,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#80776b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "rear_wall"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.0,
+            -1.8,
+            1.0
+          ],
+          "dims": {
+            "x": 0.25,
+            "y": 8.0,
+            "z": 2.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#80776b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.0,
+            -1.8,
+            7.25
+          ],
+          "dims": {
+            "x": 0.25,
+            "y": 8.0,
+            "z": 1.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#80776b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.0,
+            -5.65,
+            4.0
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.32,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#746d64",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.0,
+            -3.0,
+            4.0
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.32,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#746d64",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.0,
+            -0.3,
+            4.0
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.32,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#746d64",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -6.0,
+            2.05,
+            4.0
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.32,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#746d64",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            6.0,
+            -1.8,
+            1.0
+          ],
+          "dims": {
+            "x": 0.25,
+            "y": 8.0,
+            "z": 2.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#80776b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_sill"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            6.0,
+            -1.8,
+            7.25
+          ],
+          "dims": {
+            "x": 0.25,
+            "y": 8.0,
+            "z": 1.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#80776b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            6.0,
+            -5.65,
+            4.0
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.32,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#746d64",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            6.0,
+            -3.0,
+            4.0
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.32,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#746d64",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            6.0,
+            -0.3,
+            4.0
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.32,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#746d64",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            6.0,
+            2.05,
+            4.0
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 0.32,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#746d64",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "side_wall_pier"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -4.5,
+            2.2,
+            4.0
+          ],
+          "dims": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#80776b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "door_jamb_wall"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            4.5,
+            2.2,
+            4.0
+          ],
+          "dims": {
+            "x": 3.0,
+            "y": 0.25,
+            "z": 8.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#80776b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "door_jamb_wall"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            2.2,
+            7.0
+          ],
+          "dims": {
+            "x": 6.0,
+            "y": 0.25,
+            "z": 2.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#80776b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "door_lintel"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -3.8,
+            -3.8,
+            8.08
+          ],
+          "dims": {
+            "x": 4.2,
+            "y": 3.4,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#5b6060",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "roof_with_holes"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            3.7,
+            -3.6,
+            8.08
+          ],
+          "dims": {
+            "x": 4.0,
+            "y": 3.8,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#5b6060",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "roof_with_holes"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -4.0,
+            0.8,
+            8.08
+          ],
+          "dims": {
+            "x": 3.8,
+            "y": 2.4,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#5b6060",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "roof_with_holes"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            3.9,
+            0.9,
+            8.08
+          ],
+          "dims": {
+            "x": 3.6,
+            "y": 2.2,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#5b6060",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "roof_with_holes"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            -3.8,
+            4.2,
+            5.5
+          ],
+          "dims": {
+            "r": 1.6,
+            "h": 11.0,
+            "inner_r": 1.25
+          },
+          "yaw": 0.0,
+          "rgba8": "#725f54",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "hollow": true,
+            "open_top": true,
+            "open_bottom": true,
+            "bore_diameter_m": 2.5,
+            "role": "chimney_shaft"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            3.8,
+            4.2,
+            5.5
+          ],
+          "dims": {
+            "r": 1.6,
+            "h": 11.0,
+            "inner_r": 1.25
+          },
+          "yaw": 0.0,
+          "rgba8": "#725f54",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "hollow": true,
+            "open_top": true,
+            "open_bottom": true,
+            "bore_diameter_m": 2.5,
+            "role": "chimney_shaft"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            -3.5,
+            -1.8,
+            8.35
+          ],
+          "dims": {
+            "r": 0.07,
+            "h": 7.4
+          },
+          "yaw": 90.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "roof_truss"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            0.0,
+            -1.8,
+            8.35
+          ],
+          "dims": {
+            "r": 0.07,
+            "h": 7.4
+          },
+          "yaw": 90.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "roof_truss"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            3.5,
+            -1.8,
+            8.35
+          ],
+          "dims": {
+            "r": 0.07,
+            "h": 7.4
+          },
+          "yaw": 90.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "roof_truss"
+          }
+        }
+      ]
+    },
+    {
+      "id": "HalfCollapsed",
+      "footprint": [
+        12.0,
+        10.6
+      ],
+      "height": 7.2,
+      "notes": "Collapsed +x/+y corner, five cone rubble heaps and a pitched leaning wall slab.",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            0.0,
+            0.12
+          ],
+          "dims": {
+            "x": 10.0,
+            "y": 9.0,
+            "z": 0.24
+          },
+          "yaw": 0.0,
+          "rgba8": "#646463",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "ground_slab"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -0.5,
+            -4.3,
+            3.6
+          ],
+          "dims": {
+            "x": 9.0,
+            "y": 0.28,
+            "z": 7.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#7c746b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "standing_wall"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -5.0,
+            0.0,
+            3.6
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 8.6,
+            "z": 7.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#7c746b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "standing_wall"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -3.0,
+            4.3,
+            3.6
+          ],
+          "dims": {
+            "x": 4.0,
+            "y": 0.28,
+            "z": 7.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#756e66",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "broken_front_wall"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            4.5,
+            -2.5,
+            3.6
+          ],
+          "dims": {
+            "x": 0.28,
+            "y": 3.6,
+            "z": 7.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#756e66",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "broken_side_wall"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -2.7,
+            -1.7,
+            3.5
+          ],
+          "dims": {
+            "x": 4.4,
+            "y": 5.0,
+            "z": 0.22
+          },
+          "yaw": 0.0,
+          "rgba8": "#626665",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "remaining_upper_floor"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.8,
+            -3.0,
+            3.5
+          ],
+          "dims": {
+            "x": 2.6,
+            "y": 2.4,
+            "z": 0.22
+          },
+          "yaw": 0.0,
+          "rgba8": "#626665",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "remaining_upper_floor"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            2.4,
+            2.0,
+            3.101
+          ],
+          "dims": {
+            "x": 4.2,
+            "y": 0.3,
+            "z": 5.2
+          },
+          "yaw": 25.0,
+          "rgba8": "#81766a",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "leaning_wall_slab"
+          },
+          "pitch": -17.0
+        },
+        {
+          "kind": "cone",
+          "center": [
+            3.5,
+            3.0,
+            0.65
+          ],
+          "dims": {
+            "r": 1.5,
+            "h": 1.3
+          },
+          "yaw": 0.0,
+          "rgba8": "#70675d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "rubble_pile"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            4.2,
+            0.9,
+            0.9
+          ],
+          "dims": {
+            "r": 1.8,
+            "h": 1.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#70675d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "rubble_pile"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            1.7,
+            4.0,
+            0.55
+          ],
+          "dims": {
+            "r": 1.3,
+            "h": 1.1
+          },
+          "yaw": 0.0,
+          "rgba8": "#70675d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "rubble_pile"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            4.8,
+            4.0,
+            0.45
+          ],
+          "dims": {
+            "r": 0.9,
+            "h": 0.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#70675d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "rubble_pile"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.2,
+            3.4,
+            0.4
+          ],
+          "dims": {
+            "r": 1.0,
+            "h": 0.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#70675d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "building",
+            "role": "rubble_pile"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            1.4,
+            1.4,
+            0.45
+          ],
+          "dims": {
+            "r": 0.09,
+            "h": 3.8
+          },
+          "yaw": 20.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "exposed_rebar"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            3.0,
+            2.0,
+            0.6
+          ],
+          "dims": {
+            "r": 0.09,
+            "h": 3.8
+          },
+          "yaw": 70.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "exposed_rebar"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            2.3,
+            3.4,
+            0.4
+          ],
+          "dims": {
+            "r": 0.09,
+            "h": 3.8
+          },
+          "yaw": 130.0,
+          "pitch": 90.0,
+          "rgba8": "#494c4e",
+          "tags": {
+            "collider_hint": "none",
+            "visual_kind": "building",
+            "role": "exposed_rebar"
+          }
+        }
+      ]
+    }
+  ]
+}

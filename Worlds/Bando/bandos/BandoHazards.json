@@ -1,0 +1,866 @@
+{
+  "schema": "DroneWorld.BandoModels.v1",
+  "units": "meters",
+  "angles": "degrees; pitch is optional and rotates about local y before yaw",
+  "primitive_contract": "center=[x,y,z], box dims={x,y,z}, cylinder/cone/rod dims={r,h}; hollow cylinders add inner_r",
+  "render_contract": "scene objects retain visual kind and add primitive=box|cylinder|cone|rod; hollow cylinders carry inner_radius/open_top/open_bottom",
+  "models": [
+    {
+      "id": "SilverBirch",
+      "group": "trees",
+      "footprint": [
+        3.7,
+        3.7
+      ],
+      "height": 7.6,
+      "canopy_r": 1.85,
+      "trunk_r": 0.17,
+      "notes": "Pale trunk and a two-tier light-green canopy; all surfaces are solid flight hazards.",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            0.0,
+            3.0
+          ],
+          "dims": {
+            "r": 0.17,
+            "h": 6.0
+          },
+          "yaw": 0.0,
+          "rgba8": "#d4d0bd",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "trunk"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.0,
+            0.0,
+            5.2
+          ],
+          "dims": {
+            "r": 1.85,
+            "h": 4.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#86a860",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "lower_canopy"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.25,
+            0.1,
+            6.25
+          ],
+          "dims": {
+            "r": 1.25,
+            "h": 2.7
+          },
+          "yaw": 0.0,
+          "rgba8": "#74984f",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "upper_canopy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "GoldenLarch",
+      "group": "trees",
+      "footprint": [
+        4.5,
+        4.5
+      ],
+      "height": 8.9,
+      "canopy_r": 2.25,
+      "trunk_r": 0.22,
+      "notes": "Three narrow golden conifer tiers with a taller, slimmer profile than the existing autumn tree.",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            0.0,
+            3.6
+          ],
+          "dims": {
+            "r": 0.22,
+            "h": 7.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#79573d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "trunk"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.0,
+            0.0,
+            4.6
+          ],
+          "dims": {
+            "r": 2.25,
+            "h": 4.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#c59a38",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "lower_canopy"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.0,
+            0.0,
+            6.1
+          ],
+          "dims": {
+            "r": 1.65,
+            "h": 4.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#d0aa45",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "middle_canopy"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.0,
+            0.0,
+            7.45
+          ],
+          "dims": {
+            "r": 1.0,
+            "h": 2.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#b9862d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "upper_canopy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ColumnarPoplar",
+      "group": "trees",
+      "footprint": [
+        2.3,
+        2.3
+      ],
+      "height": 10.2,
+      "canopy_r": 1.15,
+      "trunk_r": 0.2,
+      "notes": "Very narrow teal column for precision slalom gaps and vertical climbing hazards.",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            0.0,
+            4.2
+          ],
+          "dims": {
+            "r": 0.2,
+            "h": 8.4
+          },
+          "yaw": 0.0,
+          "rgba8": "#7b6c58",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "trunk"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.0,
+            0.0,
+            6.15
+          ],
+          "dims": {
+            "r": 1.15,
+            "h": 8.1
+          },
+          "yaw": 0.0,
+          "rgba8": "#4c8870",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "columnar_canopy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CherryBlossom",
+      "group": "trees",
+      "footprint": [
+        4.9,
+        4.3
+      ],
+      "height": 6.4,
+      "canopy_r": 1.6,
+      "trunk_r": 0.24,
+      "notes": "Three offset, flattened pink canopy lobes make an asymmetric low-poly broadleaf obstacle.",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            0.0,
+            2.3
+          ],
+          "dims": {
+            "r": 0.24,
+            "h": 4.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#765044",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "trunk"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            -0.8,
+            0.0,
+            5.0
+          ],
+          "dims": {
+            "r": 1.55,
+            "h": 1.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#c9839b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "canopy_lobe"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            0.85,
+            0.25,
+            5.2
+          ],
+          "dims": {
+            "r": 1.6,
+            "h": 1.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#d695aa",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "canopy_lobe"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            -0.65,
+            5.65
+          ],
+          "dims": {
+            "r": 1.4,
+            "h": 1.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#bc728d",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "canopy_lobe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "UmbrellaAcacia",
+      "group": "trees",
+      "footprint": [
+        6.2,
+        6.2
+      ],
+      "height": 6.8,
+      "canopy_r": 3.1,
+      "trunk_r": 0.28,
+      "notes": "Broad, low olive umbrella canopy with a squat profile distinct from the existing broadleaf tree.",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            0.0,
+            2.7
+          ],
+          "dims": {
+            "r": 0.28,
+            "h": 5.4
+          },
+          "yaw": 0.0,
+          "rgba8": "#76573c",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "trunk"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            0.0,
+            5.65
+          ],
+          "dims": {
+            "r": 3.1,
+            "h": 1.1
+          },
+          "yaw": 0.0,
+          "rgba8": "#7f9146",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "umbrella_canopy"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.0,
+            0.0,
+            6.05
+          ],
+          "dims": {
+            "r": 2.35,
+            "h": 1.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#6f813c",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "tree",
+            "role": "canopy_crown"
+          }
+        }
+      ]
+    },
+    {
+      "id": "PowerLineRow",
+      "group": "utilities",
+      "footprint": [
+        24.4,
+        2.4
+      ],
+      "height": 6.2,
+      "notes": "Three solid poles and crossarms joined by three solid cable spans per bay. Cables run along local x at z=5.45 m, directly across a climbing drone's path.",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": [
+            -12.0,
+            0.0,
+            3.1
+          ],
+          "dims": {
+            "r": 0.18,
+            "h": 6.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#6e6252",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_pole"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            0.0,
+            3.1
+          ],
+          "dims": {
+            "r": 0.18,
+            "h": 6.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#6e6252",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_pole"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            12.0,
+            0.0,
+            3.1
+          ],
+          "dims": {
+            "r": 0.18,
+            "h": 6.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#6e6252",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_pole"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -12.0,
+            0.0,
+            5.45
+          ],
+          "dims": {
+            "x": 0.18,
+            "y": 2.4,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#514b43",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "crossarm"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            0.0,
+            0.0,
+            5.45
+          ],
+          "dims": {
+            "x": 0.18,
+            "y": 2.4,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#514b43",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "crossarm"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            12.0,
+            0.0,
+            5.45
+          ],
+          "dims": {
+            "x": 0.18,
+            "y": 2.4,
+            "z": 0.18
+          },
+          "yaw": 0.0,
+          "rgba8": "#514b43",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "crossarm"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            -6.0,
+            -0.85,
+            5.45
+          ],
+          "dims": {
+            "r": 0.055,
+            "h": 12.0
+          },
+          "yaw": 0.0,
+          "pitch": 90.0,
+          "rgba8": "#363c40",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_cable"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            -6.0,
+            0.0,
+            5.45
+          ],
+          "dims": {
+            "r": 0.055,
+            "h": 12.0
+          },
+          "yaw": 0.0,
+          "pitch": 90.0,
+          "rgba8": "#363c40",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_cable"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            -6.0,
+            0.85,
+            5.45
+          ],
+          "dims": {
+            "r": 0.055,
+            "h": 12.0
+          },
+          "yaw": 0.0,
+          "pitch": 90.0,
+          "rgba8": "#363c40",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_cable"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            6.0,
+            -0.85,
+            5.45
+          ],
+          "dims": {
+            "r": 0.055,
+            "h": 12.0
+          },
+          "yaw": 0.0,
+          "pitch": 90.0,
+          "rgba8": "#363c40",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_cable"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            6.0,
+            0.0,
+            5.45
+          ],
+          "dims": {
+            "r": 0.055,
+            "h": 12.0
+          },
+          "yaw": 0.0,
+          "pitch": 90.0,
+          "rgba8": "#363c40",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_cable"
+          }
+        },
+        {
+          "kind": "rod",
+          "center": [
+            6.0,
+            0.85,
+            5.45
+          ],
+          "dims": {
+            "r": 0.055,
+            "h": 12.0
+          },
+          "yaw": 0.0,
+          "pitch": 90.0,
+          "rgba8": "#363c40",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "power_cable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RockOutcrop",
+      "group": "terrain",
+      "footprint": [
+        6.0,
+        4.8
+      ],
+      "height": 3.6,
+      "notes": "Five overlapping slate-colored rock primitives, tall enough to intersect the 1.5 m flight plane.",
+      "primitives": [
+        {
+          "kind": "cone",
+          "center": [
+            0.0,
+            0.0,
+            1.8
+          ],
+          "dims": {
+            "r": 1.6,
+            "h": 3.6
+          },
+          "yaw": 0.0,
+          "rgba8": "#697278",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "rock_spire"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            1.7,
+            0.5,
+            1.2
+          ],
+          "dims": {
+            "r": 1.25,
+            "h": 2.4
+          },
+          "yaw": 0.0,
+          "rgba8": "#778087",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "rock_spire"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            -1.4,
+            0.8,
+            0.95
+          ],
+          "dims": {
+            "r": 1.35,
+            "h": 1.9
+          },
+          "yaw": 0.0,
+          "rgba8": "#5f696f",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "rock_spire"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.5,
+            -1.4,
+            0.75
+          ],
+          "dims": {
+            "r": 1.0,
+            "h": 1.5
+          },
+          "yaw": 0.0,
+          "rgba8": "#82898b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "rock"
+          }
+        },
+        {
+          "kind": "box",
+          "center": [
+            -0.8,
+            -1.0,
+            0.55
+          ],
+          "dims": {
+            "x": 2.2,
+            "y": 1.4,
+            "z": 1.1
+          },
+          "yaw": 23.0,
+          "rgba8": "#737b7e",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "rock_slab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "WaterTower",
+      "group": "utilities",
+      "footprint": [
+        4.3,
+        4.3
+      ],
+      "height": 9.6,
+      "notes": "Four solid support legs carry a solid low-poly tank and conical cap; open leg gaps permit low flight only between the legs.",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": [
+            -1.25,
+            -1.25,
+            2.9
+          ],
+          "dims": {
+            "r": 0.12,
+            "h": 5.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#59666b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "tower_leg"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            -1.25,
+            1.25,
+            2.9
+          ],
+          "dims": {
+            "r": 0.12,
+            "h": 5.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#59666b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "tower_leg"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            1.25,
+            -1.25,
+            2.9
+          ],
+          "dims": {
+            "r": 0.12,
+            "h": 5.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#59666b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "tower_leg"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            1.25,
+            1.25,
+            2.9
+          ],
+          "dims": {
+            "r": 0.12,
+            "h": 5.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#59666b",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "tower_leg"
+          }
+        },
+        {
+          "kind": "cylinder",
+          "center": [
+            0.0,
+            0.0,
+            7.0
+          ],
+          "dims": {
+            "r": 2.0,
+            "h": 2.8
+          },
+          "yaw": 0.0,
+          "rgba8": "#829da3",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "water_tank"
+          }
+        },
+        {
+          "kind": "cone",
+          "center": [
+            0.0,
+            0.0,
+            9.0
+          ],
+          "dims": {
+            "r": 2.15,
+            "h": 1.2
+          },
+          "yaw": 0.0,
+          "rgba8": "#4e6068",
+          "tags": {
+            "collider_hint": "solid",
+            "visual_kind": "landmark",
+            "role": "tank_roof"
+          }
+        }
+      ]
+    }
+  ]
+}

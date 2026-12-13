@@ -27,12 +27,14 @@
 #define _iGeekCore			25
 #define _iGeekMazeWorldCore			27
 #define _iGeekMazeWorldRelease			28
-#define _iGeekArmWorldCore			29
-#define _iGeekArmWorldRelease			30
+#define _iGeekArm2DCore			29
+#define _iGeekArm2DRelease			30
 #define _iGeekBikeWorldCore			31
 #define _iGeekBikeWorldRelease			32
 #define _iGeekCarWorldCore			33
 #define _iGeekCarWorldRelease			34
+#define _iGeekArmCore			35
+#define _iGeekArmRelease			36
 #define _iGeekClassicalCore			37
 #define _iGeekClassicalRelease			38
 #define _iGeekClassicalSearch			39
@@ -64,9 +66,15 @@
 /* Gym's official-output unit ships at the module's top seam; no number of its
    own, so it stays in lockstep with the last Environment unit. */
 #define _iGeekEnvironmentRelease _iGeekEnvironmentJobQueue
-#define _iGeekTerminalWorldCore			64
-#define _iGeekTerminalWorldRelease			65
-#define _iGeekRelease			66
+#define _iGeekBoatWorldCore			64
+#define _iGeekBoatWorldRelease			65
+#define _iGeekDroneWorld2DCore			66
+#define _iGeekDroneWorld2DRelease			67
+#define _iGeekTerminalWorldCore			68
+#define _iGeekTerminalWorldRelease			69
+#define _iGeekBodyWorldCore			70
+#define _iGeekBodyWorldRelease			71
+#define _iGeekRelease			72
 #define _SeamN _iGeekRelease
 
 
@@ -91,9 +99,10 @@
 
 #include "Core/_Seams.hxx"
 #include "MazeWorld/_Seams.hxx"
-#include "ArmWorld/_Seams.hxx"
+#include "Arm2D/_Seams.hxx"
 #include "BikeWorld/_Seams.hxx"
 #include "CarWorld/_Seams.hxx"
+#include "Arm/_Seams.hxx"
 #include "CardsWorld/_Seams.hxx"
 #include "Classical/_Seams.hxx"
 #include "PacWorld/_Seams.hxx"
@@ -104,7 +113,10 @@
 #include "TileWorld/_Seams.hxx"
 #include "TypingWorld/_Seams.hxx"
 #include "Gym/_Seams.hxx"
+#include "BoatWorld/_Seams.hxx"
+#include "DroneWorld2D/_Seams.hxx"
 #include "TerminalWorld/_Seams.hxx"
+#include "BodyWorld/_Seams.hxx"
 #include "Release.hxx"
 
 using namespace ::_;
@@ -116,9 +128,10 @@ ISN main(ISN arg_count, CHA** args) {
   #else
   return SeamResult(TTestTree<iGeekTest::CoreMain,
     MazeWorldTest::MazeWorld,
-    ArmWorldTest::ArmWorld,
+    Arm2DTest::Arm2D,
     BikeWorldTest::BikeWorld,
     CarWorldTest::CarWorld,
+    ArmTest::Arm,
     CardsWorldTest::CardsWorld,
     ClassicalTest::Classical,
     PacWorldTest::PacWorld,
@@ -129,7 +142,10 @@ ISN main(ISN arg_count, CHA** args) {
     TileWorldTest::TileWorld,
     TypingWorldTest::TypingWorld,
     iGeekGymTest::Gym,
-    TerminalWorldTest::TerminalWorld
+    BoatWorldTest::BoatWorld,
+    DroneWorld2DTest::DroneWorld2D,
+    TerminalWorldTest::TerminalWorld,
+    BodyWorldTest::BodyWorld
   >(argss));
   #endif
 }

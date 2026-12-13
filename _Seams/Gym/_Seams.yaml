@@ -14,5 +14,5 @@ seams:
     label: "Testing Gym Job Queue..."
   - name: _iGeekEnvironmentRelease
     depends: [_iGeekEnvironmentJobQueue]
-    file: 04.Release.hxx
+    files: [04.Release.hxx, 05.RandomPolicyAgent.hxx]
     label: "Testing Gym Release..."

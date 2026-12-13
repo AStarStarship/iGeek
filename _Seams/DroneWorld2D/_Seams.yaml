@@ -1,0 +1,15 @@
+# _Seams.yaml -- DroneWorld2D module seams (quadrotor 6-DOF, 2-D viewer).
+# Must list exactly the .hxx units present in this folder; the
+# contiguous global seam numbering is derived from module order in
+# the root _Seams.yaml.
+
+engine: ["../../Worlds/DroneWorld2D/DroneWorld2D.hxx"]
+seams:
+  - name: _iGeekDroneWorld2DCore
+    depends: [_iGeekCore]
+    file: 01.Core.hxx
+    label: "Testing DroneWorld2D core..."
+  - name: _iGeekDroneWorld2DRelease
+    depends: [_iGeekDroneWorld2DCore]
+    file: 02.Release.hxx
+    label: "Testing DroneWorld2D release..."

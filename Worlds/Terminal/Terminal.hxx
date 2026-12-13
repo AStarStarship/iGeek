@@ -70,7 +70,7 @@ static void TermScreenPrompt(TTerminalState* s) {
 
 void TermStateInit(TTerminalState* s) {
   TermScreenClear(s);
-  TSPrint(s->cwd, ISW(TermCwdMax), "/home/astar");
+  TSPrint(s->cwd, ISW(TermCwdMax), "/home/user");
   s->line_len = 0;
   s->history_count = 0;
   s->running = true;

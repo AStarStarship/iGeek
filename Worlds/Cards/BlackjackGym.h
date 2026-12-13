@@ -13,7 +13,7 @@ namespace CardsWorld {
 /* A vectorized Blackjack environment for PPO training.
    vectorized-batch: batches N parallel blackjack tables and exposes the flat
    observation/actions/rewards/terminals/action-mask arrays the PPO loop steps in one
-   call (the the reference PPO kernel `Env*`/`Agent*` analog). The iGeek `Gym` class carries
+   call (the the reference PPO kernel `Environment*`/`Agent*` analog). The iGeek `Gym` class carries
    the same shape generically; this is the CardsWorld concrete adapter over
    the `Blackjack` engine.
 

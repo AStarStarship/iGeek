@@ -178,7 +178,7 @@ FPC PacWorldEnv::ComputeReward(Crabs* crabs, EnvironmentGoal achieved_goal,
                                EnvironmentGoal desired_goal, const CHA* info) {
   (void)crabs; (void)achieved_goal; (void)desired_goal; (void)info;
   // The per-step scalar reward is returned by Step(); ComputeReward is the
-  // iGeek Env interface hook — return the last step's reward stored in score.
+  // iGeek Environment interface hook — return the last step's reward stored in score.
   return (FPC)score_;
 }
 

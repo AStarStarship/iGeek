@@ -6,7 +6,7 @@
 //
 // Order matters (each .hxx includes its own .h; deps come first):
 //   1. ASCIICrabs runtime (ROut/RefOut, Test, Stringf, Autoject, ...)
-//   2. data nodes: EnvironmentGoal / EnvironmentReward / Env
+//   2. data nodes: EnvironmentGoal / EnvironmentReward / Environment
 //   3. math: Tensor
 //   4. learning: Policy(Net) / Gym / PPO
 //   5. agent tiers + metrics
