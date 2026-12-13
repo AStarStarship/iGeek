@@ -16,9 +16,8 @@ Worlds/Terminal/WebGL/README.md
 # Internal handoff notes (never publish)
 *Handoff*.md
 
-# World builder (GenerateCity + energy-surface planner + generated city data) lives
-# in a separate private repo; never publish it from iGeek.
-GenerateCity*.py
+# World builder and generated city data live in a separate private repo;
+# never publish them from iGeek.
 CityGeometryManifest.json
 Worlds/Car/
 
