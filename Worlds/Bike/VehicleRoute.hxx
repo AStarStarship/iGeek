@@ -130,7 +130,7 @@ BOL AVehiclePlanner::Plan(TileMap& map, FPD sx, FPD sy,
           (nx + 0.5) * cell, (ny + 0.5) * cell, clearance, contact)) continue;
       costs_[next] = costs_[node] + cell; parents_[next] = node;
       priorities_[next] = costs_[next] +
-          (Absolute(nx - goal % width) + Absolute(ny - goal / width)) * cell;
+          (Absolute(FPD(nx - goal % width)) + Absolute(FPD(ny - goal / width))) * cell;
       states_[next] = 1; HeapRaise(next);
     }
   }

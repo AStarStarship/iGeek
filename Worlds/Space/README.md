@@ -43,5 +43,5 @@ python Worlds/Space/space_server.py        # http://127.0.0.1:5009/
 Controls: torque and force buttons fire a 0.5/1/2 s burn; `Stabilize 2 s`/`10 s`
 (or `Space`) runs the native PID damping; `R` reset, `N` new seeded tumble.
 
-See AGENT_PLAN.md: "ArmWorld and the spacecraft autopilot are roadmap
+See AGENT_PLAN.md: "ArmWorld2D and the spacecraft autopilot are roadmap
 work, not implemented or validated capabilities claimed by this plan."

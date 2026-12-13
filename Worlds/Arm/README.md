@@ -1,9 +1,9 @@
 # ArmWorld
 
-Status: **experimental** — 2-link planar arm reacher with joint torque
-control. Gym subclass (AArmGym) with manifest. Not validated as a
-learned policy; no PPO training run demonstrated. 8 categorical actions
-(4 per joint), 6-dim observation, 2000-step episodes.
+Status: **experimental** — generic 6-DOF (UR5e-class) arm world. Procedural
+scene, solvable (start, goal) joint pair, 200 Hz rigid-body plant with a PD
+executor, collision and tip-speed telemetry. Model-free: the world exposes
+the plant and a goal; any planner or policy drives it from outside.
 
 Build from the iGeek root:
 
@@ -11,37 +11,28 @@ Build from the iGeek root:
     cmake --build build/arm --target ArmPhysicsChecks ArmHeadless -j 4
     ctest --test-dir build/arm --output-on-failure
 
-## Planar dynamics contract
+Viewer (single-user password, port 6000):
 
-Angles are absolute link orientations from +x; +y is up. Each link's
-center of mass is at half its length. `inertia_1` and `inertia_2` are
-independent COM inertias, not automatically recomputed uniform-rod inertias.
-For c1=l1/2, c2=l2/2 and d=j1-j2:
+    python3 Worlds/Arm/ArmWorldServer.py
 
-    M11 = I1 + m1*c1*c1 + m2*l1*l1
-    M22 = I2 + m2*c2*c2
-    M12 = m2*l1*c2*cos(d)
-    b = m2*l1*c2*sin(d)
-    M*qdd = [tau1 - b*w2*w2 - damping*w1 - (m1*c1+m2*l1)*g*cos(j1),
-             tau2 + b*w1*w1 - damping*w2 - m2*c2*g*cos(j2)]
+## Units
 
-The existing torque API supplies generalized torques conjugate to absolute
-angles. Physical shoulder/elbow motor torques (u1,u2) map to (u1-u2,u2);
-independent generalized-torque limits are not equivalent to motor limits.
+    ArmConfig.h            joint count, capsule sample count, limits
+    ArmWorld.h/.hxx        AArmWorldEnv: scene + start/goal pair + metrics
+    ArmWorldKinematics.hxx FK, analytic Jacobian, capsule samples, DH matrices
+    ArmWorldPlant.hxx      mass matrix, Coriolis, gravity, PD step (FP64)
+    ArmWorldScene.hxx      procedural archetypes, occupancy, exact SDF, EDT
+    ArmWorldCollision.hxx  capsule-vs-solid tests, self-collision
+    ArmWorldDraft.hxx      draft/scratch task variant
+    ArmPhysicsDraft.hxx    draft dynamics checks
 
-Each frame integrates exactly `dt`, using `ceil(dt/half_step)` equal RK4
-substeps; counts above 4096 are rejected. Failed evaluations leave the input
-state unchanged. Joint stops remain a simplified end-of-frame angle clamp
-with outward velocity cancellation, not a coupled impact/contact solver.
-Energy conservation is tested in free flight, not across those clamps.
+## Contract
 
-Reset computes tip position from the joint angles. Seeded targets are sampled
-in joint space and mapped through FK; this guarantees kinematic reachability
-for the configured lengths, not controllability under the torque cap. The
-corrected target distribution and physics change trajectories for old seeds.
+Joints are absolute angles in radians, clamped to the UR5e datasheet limits
+(150 N m shoulder, 28 N m wrist, ~3.15 rad/s). Link `i` spans joint `i` to
+joint `i+1`; its COM sits at the segment midpoint and `inertia[i]` is the
+scalar COM spin inertia, so `M[i][i]` is never auto-derived from a uniform
+rod. Plant integration is FP64 with fixed 5 ms steps.
 
-`ArmPhysicsChecks` tests analytic inertia/gravity, independent COM-energy
-conservation, gravity compensation, timestep consistency, atomic failure,
-reset kinematics, target IK, substep accounting and torque saturation.
-`ArmHeadless` separately exercises the existing demo and Room-backed rendering.
-The 3D files remain incomplete scaffolding; these checks validate only 2D.
+The world is model-free: `AArmWorldEnv::Metrics()` is the whole telemetry surface
+(frames, tracking RMS, tip speed, collisions, collision-free frames).

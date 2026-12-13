@@ -220,3 +220,24 @@ runs without a working NVIDIA driver, including on the planned GPU host.
 
 The remaining changes are opt-in files in `BikeWorld/`. No CrabsTK change was
 needed. Existing unrelated work is preserved; no commit or push was made.
+
+## Browser demo (WebGL, port 5011)
+
+Interactive top-down riding demo backed by the real native `ABikeEnv` single-track
+plant via a C ABI (`bike_bridge.cpp` + `bike_demo.py` ctypes adapter).
+
+- **Auto pilot** (on by default): the classical `ABikePilot` countersteers to balance
+  the unstable roll and follows the route to the goal — watch it ride itself.
+- **Manual**: drag the wheel (or ←/→) to countersteer, W/↑ to pedal, S/↓ to brake.
+  Foot-down stands the bike below 0.45 m/s. Lean past 0.70 rad and it falls
+  (~1.6 s unassisted, matching the headless `--unassisted` negative control).
+- All eight fixtures (straight, curves, obstacle, gravel, ice, uphill, downhill,
+  launch) are exposed; the balance challenge is the star, not a hidden stabilizer.
+
+Run:
+
+```
+python3 Worlds/Bike/bike_server.py     # http://<host>:5011/
+python3 -m unittest test_bike_demo test_bike_server   # from Worlds/Bike/
+```
+

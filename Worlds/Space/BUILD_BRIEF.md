@@ -9,7 +9,7 @@
 // togglable ON/OFF, and the user (RL policy / operator) can take over with
 // manual controls at any time.
 //
-// STYLE: follow ArmWorld exactly (same dir, ArmWorld/).
+// STYLE: follow ArmWorld2D exactly (same dir, ArmWorld2D/).
 // Chimera+ naming, namespace _, no stdlib, functional casts IUD()/ISC()/FPD(),
 // #if SEAM >= _iGeekSpaceWorldCore, AStarship copyright header, #pragma once + guard.
 // Math via CrabsTK/Math (Blas.h: GemvR, GemmRR) where useful; scalar math is fine.
@@ -115,7 +115,7 @@
 //                      autopilot-on/off, manual-takeover (autopilot off => manual
 //                      force moves craft; autopilot on cancels), target draw,
 //                      gym batch + determinism, PPO smoke (few envs).
-//   spaceworld_train.cpp — PPO trainer like armworld_train.cpp.
+//   spaceworld_train.cpp — PPO trainer like armworld2d_train.cpp.
 //   CMakeLists.txt    — 3 executables, includes ../CrabsTK/Math, ../../ASCIICrabs,
 //                      _Seams; add_test(spaceworld_physics_reaching spaceworld_tests).
 //
@@ -144,5 +144,5 @@
 //   ./SpaceWorld/build/spaceworld --mode goto --episodes 2
 //   Keep it fast/headless (target: thousands of frames/s). FP64 state, FPC obs.
 //
-// DO NOT: use stdlib containers, add dependencies, or modify ArmWorld.
-// Keep CrabsTK usage consistent with ArmWorld (Blas.h include).
+// DO NOT: use stdlib containers, add dependencies, or modify ArmWorld2D.
+// Keep CrabsTK usage consistent with ArmWorld2D (Blas.h include).

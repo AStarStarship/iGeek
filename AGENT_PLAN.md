@@ -1,6 +1,6 @@
 # iGeek Engineering Plan
 
-Updated: 2026-11-07.
+Updated: 2026-12-12.
 Scope: Environment/Gym architecture, world construction, and the Slot-based
 agent connection model. This plan replaces the 2026-10-29 version.
 
@@ -15,8 +15,9 @@ physics, contiguous observations/actions and measurable agent behavior.
 - ASCIICrabs owns abstract typed storage, schemas and Room/Slot primitives.
 - CrabsTK owns reusable numerical kernels and concrete OS/device adapters.
 - External policies connect through documented observation/action interfaces.
-  Keep private model implementations, unpublished research, internal machine
-  paths, confidential fixtures and private project handoffs OUT of this tree.
+  Keep private model implementations, unpublished research, external codecs,
+  internal handoffs, generated binaries, traces, machine-local evidence and
+  machine-local paths OUT of this tree.
 - Quaternion rotation math is ordinary shared robotics infrastructure. Keep
   it available for car, arm and spacecraft attitude/control work; do not
   remove useful public mathematics because another project also uses it.
@@ -95,6 +96,10 @@ physics, contiguous observations/actions and measurable agent behavior.
 - obs→observation rename: 513 substitutions across 52 files, word-boundary
   safe. Zero leftover obs_ observation-array identifiers.
 - World directories moved to ./Worlds/<name>/; all include paths updated.
+- Agent API surface is now visible and documented: RandomPolicyAgent.h/.hxx
+  (the baseline example), Policy.h + LinearPolicy.hxx + PPO.h/.hxx (the
+  trainable path), and the loop contract spelled out in README.md. Verified by
+  _Seams/Gym/05.RandomPolicyAgent.hxx (ra_pass=6).
 
 ## 5. Open work (priority order)
 
@@ -145,7 +150,7 @@ physics, contiguous observations/actions and measurable agent behavior.
 ## 7. Build entry points
 
 Single-TU build (current):
-    cd /home/astar/AStarStarship/iGeek/_Seams
+    cd _Seams
     cmake -S . -B build
     cmake --build build          # or --clean-first for full verify
     ./build/iGeek                # full suite; look for "Unit tests completed"
@@ -176,7 +181,6 @@ sources are #included from it via the seam table.
 - _Seams/_Seams.cpp — rollup + seam table
 - ASCIICrabs/Room.hpp — TRoom (Chinese Room), ROM_D, CRState, Slot/Door model
 - ASCIICrabs/Clock.h/.hxx — ClockNowFPD
-- _Agent/MaryContext.md — Mary's session handoff (detailed)
 
 ## 10. Conventions / user preferences
 

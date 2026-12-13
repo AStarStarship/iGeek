@@ -5,6 +5,7 @@
 #include "Environment.h"
 #include "EnvironmentGoal.h"
 #include "EnvironmentManifest.h"
+#include "GymSlabLayout.h"
 #include "../../ASCIICrabs/Room.hpp"
 namespace iGeek {
 
@@ -13,7 +14,7 @@ namespace iGeek {
 enum { GymEnvMax = 8 };
 
 /* A container for one or more Envs. vectorized-batch: this is the analog of
-   the fused-kernel vectorized `Env*`/`Agent*` — a Gym batches N parallel envs so
+   the fused-kernel vectorized `Environment*`/`Agent*` — a Gym batches N parallel envs so
    the policy can step them all in one call (the `Agent{observations,
    actions, rewards, terminals, action_mask}` arrays).
 Migrated 2026-10-07:
@@ -41,7 +42,7 @@ Buffer ownership, shape, mutability, lifetime:
   - LoadDLL is a stub: it does nothing and returns void. Calling it
     has no effect — DLL loading is not implemented.
   - AddEnv stores the pointer in envs_[] but does not take ownership;
-    the caller must keep the Env alive for the Gym's lifetime.
+    the caller must keep the Environment alive for the Gym's lifetime.
 */
 class Gym : public Environment {
  public:
@@ -79,6 +80,14 @@ class Gym : public Environment {
   FPC* Terminals() { return terminals_; }
   /* Flat action mask (1.0 legal / 0.0 illegal): [env_count][action_count]. */
   FPC* ActionMask() { return action_mask_; }
+
+  /* Typed action views over the same slab region (Draft 7 §4.4). Only one is
+  meaningful for a given world: the action-space kind is fixed per world, so
+  there is no virtual per-step dispatch. Both alias the existing actions_
+  buffer, so this is a zero-cost addition kept backward-compatible with the
+  original `Actions()` accessor. */
+  ISC* DiscreteActions() { return actions_; }
+  FPC* ContinuousActions() { return (FPC*)actions_; }
 
   /* Step the whole batch by the actions in Actions(); fills Rewards/
   Terminals/ActionMask and advances observations. One call = one batch

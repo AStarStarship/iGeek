@@ -33,13 +33,13 @@ FPD TSpaceVecLength(const TSpaceVec& a) {
 FPD TSpaceVecLengthSq(const TSpaceVec& a) { return TSpaceVecDot(a, a); }
 TSpaceVec TSpaceVecNormalize(const TSpaceVec& a) {
   FPD n = TSpaceVecLength(a);
-  if (n < 1e-12 || !iGeek::IsFinite(n)) return TSpaceVec(0, 0, 0);
+  if (n < 1e-12 || !::_::IsFinite(n)) return TSpaceVec(0, 0, 0);
   FPD inv = 1 / n;
   return TSpaceVec(a.x * inv, a.y * inv, a.z * inv);
 }
 BOL TSpaceQuatNormalize(TSpaceQuat& q) {
   FPD n = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
-  if (!iGeek::IsFinite(n) || n < 1e-12) return false;
+  if (!::_::IsFinite(n) || n < 1e-12) return false;
   FPD inv = 1 / SquareRoot(n);
   q.x *= inv; q.y *= inv; q.z *= inv; q.w *= inv;
   return true;

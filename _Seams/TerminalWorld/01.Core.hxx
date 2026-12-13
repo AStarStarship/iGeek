@@ -22,7 +22,7 @@ using namespace TerminalWorld;
 /* The manifest dic's initial stack-buffer size (the ADic's BytesInit_
 template param). Sized for the 17-field manifest schema; the ADic
 grows via Autoject copy-up if the schema overflows this. */
-enum { ManifestDicBytesInit = 1024 };
+enum { ManifestDicBytesInit = 4096 };
 
 /* String equality uses the built-in TSEquals (Stringf.hpp): returns a
 pointer to the stop of the match or _NilP upon mismatch. */
@@ -41,7 +41,7 @@ inline const CHA* Core(const CHA* args) {
   _DCheck(TSEquals(m.version, "0.1.0") != _NilP, "version == 0.1.0");
   _DCheck(TSEquals(m.modality, "terminal_text") != _NilP, "modality == terminal_text");
   _DCheck(TSEquals(m.world_name, "TerminalWorld") != _NilP, "world_name == TerminalWorld");
-  _DCheck(m.kind == ManifestKindEnv, "kind == Env");
+  _DCheck(m.kind == ManifestKindEnv, "kind == Environment");
   _DCheck(m.domain == ManifestDomainGame, "domain == Game");
   _DCheck(m.determinism == ManifestDeterminismSeeded, "determinism == Seeded");
   _DCheck(m.reward_low < m.reward_high, "reward_low < reward_high");

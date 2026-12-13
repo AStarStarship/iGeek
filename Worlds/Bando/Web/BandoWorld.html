@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BandoWorld · iGeek Flight Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2308111b%27/%3E%3Cpath d=%27M12 32h40M32 12v40%27 stroke=%27%2300e7e0%27 stroke-width=%276%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%279%27 fill=%27%23d400ff%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/bandoWorld/static/BandoWorld.css">
+</head>
+<body data-ready="false">
+  <canvas id="View" aria-label="Interactive BandoWorld drone simulator"></canvas>
+
+  <header id="TopBar" class="glass">
+    <div class="brand"><div class="brand-mark"></div><div><h1>BANDOWORLD</h1><small>iGEEK · INTERACTIVE GYM &amp; EDUCATIONAL KIT</small></div></div>
+    <div class="scene-controls">
+      <label class="label" for="SeedInput">SEED</label><input id="SeedInput" class="mono" type="number" value="91001" min="0" step="1">
+      <select id="ModelSelect" multiple aria-label="BANDO model filter" title="Optional model filter; Ctrl/Cmd-click for multiple">
+        <option value="AbandonedFactory">AbandonedFactory</option><option value="ParkingGarage">ParkingGarage</option>
+        <option value="ChimneyWarehouse">ChimneyWarehouse</option><option value="HalfCollapsed">HalfCollapsed</option>
+      </select>
+      <select id="ArchetypeSelect" aria-label="BANDO archetype"><option value="bando_chimney">Chimney bando</option><option value="bando_mixed">Mixed bando</option></select>
+      <button id="LoadScene">LOAD</button><button id="RandomScene" title="Random deterministic seed">RANDOM</button>
+    </div>
+    <div class="scene-id"><strong id="SceneId">BUILDING SCENE</strong><span><span id="SeedLabel">91001</span> · <span id="ModelCount">0</span> placed models</span></div>
+  </header>
+
+  <section id="Telemetry" class="glass" aria-label="Flight telemetry">
+    <div class="telemetry-grid">
+      <div class="telemetry-item"><div class="label">Ground speed</div><span id="HudSpeed" class="value">—</span> <small>m/s</small></div>
+      <div class="telemetry-item"><div class="label">Altitude</div><span id="HudAltitude" class="value">—</span> <small>m</small></div>
+      <div class="telemetry-item"><div class="label">Vertical</div><span id="HudVertical" class="value">—</span> <small>m/s</small></div>
+      <div class="telemetry-item"><div class="label">Render</div><span id="HudFps" class="value">—</span> <small>FPS</small></div>
+      <div class="telemetry-item wide"><div class="label">World position ENU</div><span id="HudPosition" class="value position-value">—</span> <small>m</small></div>
+      <div class="telemetry-item wide"><div class="label">Control owner</div><span id="OwnerBadge" data-owner="autopilot">AI</span><div id="BeaconLegend">MAGENTA · AUTOPILOT</div></div>
+    </div>
+    <div class="hud-rule"></div>
+    <div class="status-row"><span class="label">Flight mode</span><span id="FlightMode" class="value">Angle</span></div>
+    <div class="status-row"><span class="label">Gate / waypoint</span><span id="GateProgress" class="value">0/10</span></div>
+    <div class="status-row"><span class="label">Lap / episode timer</span><span><span id="LapTimer" class="value">0.0</span> s</span></div>
+    <div class="status-row"><span class="label">Nearest clearance</span><span><span id="Clearance" class="value">—</span> m</span></div>
+    <div class="status-row"><span class="label">Simulation</span><span><span id="HudTick" class="value">0.00</span> s · <span id="SimRate" class="value">1.00×</span></span></div>
+    <div class="status-row"><span class="label">Fixed tick / server</span><span><span id="HudFrame" class="value">0</span> · <span id="HudStep" class="value">—</span> ms</span></div>
+    <div class="status-row"><span class="label">Input</span><span id="Gamepad" class="value">KEYBOARD</span></div>
+  </section>
+
+  <section id="Instruments" class="glass" aria-label="Bore and RC instruments">
+    <div class="instrument-title">CHIMNEY BORE / EXACT INNER RADIUS</div><canvas id="BoreGauge" width="184" height="116"></canvas><div id="BoreReadout">NO BORE</div>
+    <div class="instrument-title">MODE 2 · HUMAN STICKS</div><canvas id="RcWidget" width="184" height="90"></canvas>
+  </section>
+
+  <aside id="RecPanel" class="glass" aria-label="Human demonstration recorder">
+    <div class="rec-head"><span id="RecDot"></span><strong>HITL RECORDER</strong><span id="RecState">IDLE</span></div>
+    <div class="rec-actions"><button id="RecordStart">● START</button><button id="RecordStop">■ STOP</button>
+      <button id="RecordDiscard">DISCARD</button><button id="RecordSave">SAVE JSONL</button><button id="RecordDownload">DOWNLOAD</button></div>
+    <div class="rec-stats"><div><span id="RecFrames" class="value">0</span><span class="label">Frames</span></div>
+      <div><span id="RecInterventions" class="value">0</span><span class="label">Overrides</span></div><div><span id="EpisodeCounter" class="value">0</span><span class="label">Session</span></div></div>
+    <div class="saved">STORE: <span id="SavedEpisodes">0</span> episodes / <span id="SavedFrames">0</span> frames<span id="SaveDirectory">BANDO_HITL_DIR</span>
+      <ul id="EpisodeList"></ul></div>
+  </aside>
+
+  <aside id="LabDrawer" class="glass" aria-label="iGeek Lab overlays">
+    <div class="lab-title">iGEEK LAB / EDUCATION</div>
+    <label class="check"><input type="checkbox" data-overlay="trajectory" checked> Reference + target vector</label>
+    <label class="check"><input type="checkbox" data-overlay="clearance"> Clearance sphere + nearest hazard</label>
+    <label class="check"><input type="checkbox" data-overlay="forces"> Thrust + velocity vectors</label>
+    <label class="check"><input type="checkbox" data-overlay="sensor" checked> Sensor point preview hook</label>
+    <div class="hud-rule"></div><div class="lab-metric"><span>Course source</span><span id="CourseType">HOLOGRAM WAYPOINTS</span></div>
+    <div class="lab-metric"><span>Draw calls</span><span id="DrawCalls">—</span></div><div class="lab-metric"><span>Triangles</span><span id="Triangles">—</span></div>
+    <div class="lab-metric"><span>Renderer</span><span id="Backend">WebGL2</span></div><div class="lab-metric"><span>Smooth hand-back</span><span id="Handback">READY</span></div>
+    <div class="lab-note">Physics remains the shared CPU 6-DoF plant. Visual geometry follows published primitive bounds. Sensor points render when a backend publishes <span class="mono">scene.sensor.points</span>; depth/LiDAR transport is intentionally not fabricated.</div>
+    <div id="CourseNotice">The current server has no race-gate colliders. Cyan frames are explicitly non-collider hologram waypoints; they are not physical race gates.</div>
+  </aside>
+
+  <nav id="ControlDock" class="glass" aria-label="Simulator controls">
+    <div class="dock-group"><span class="dock-title">AUTHORITY</span><button data-control-mode="manual">MANUAL</button><button data-control-mode="autopilot">AUTOPILOT</button><button data-control-mode="assist" class="active">ASSIST/HITL</button><button id="ControlToggle">MANUAL</button></div>
+    <div class="dock-group"><span class="dock-title">FLIGHT</span><button data-flight-mode="Acro">ACRO</button><button data-flight-mode="Angle" class="active">ANGLE</button><button data-flight-mode="AltHold">ALT HOLD</button></div>
+    <div class="dock-group"><span class="dock-title">STUDY RATE</span><button data-rate="1" class="active">1.00×</button><button data-rate="0.5">0.50×</button><button data-rate="0.25">0.25×</button></div>
+    <div class="dock-group"><button id="CameraCycle">CAM CHASE</button><button id="PipToggle" class="active">PiP ON</button><button id="SkyToggle">SKY</button><button id="LabToggle" aria-expanded="false">LAB</button></div>
+    <span id="CameraName" class="hidden">CHASE</span>
+  </nav>
+
+  <div id="FpvHud" class="hidden"><div id="Horizon"></div><div class="crosshair"></div><div id="VelocityVector"></div></div>
+  <div id="PipFrame"><span id="PipLabel">FPV · LIVE SHARED PHYSICS</span></div>
+  <div id="Toast" role="status"></div>
+  <div id="CrashOverlay" class="glass hidden"><strong>CRASH</strong><div id="CrashReason">collision</div><button id="CrashReset">RESET SAME SEED</button></div>
+  <div id="Help"><kbd>SPACE</kbd> authority &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>P</kbd> PiP &nbsp; <kbd>L</kbd> Lab<br>
+    <kbd>W/S</kbd> throttle &nbsp; <kbd>A/D</kbd> yaw &nbsp; <kbd>ARROWS</kbd> roll/pitch &nbsp; <kbd>1/2/3</kbd> flight mode</div>
+  <div id="Boot"><div class="boot-card"><div class="boot-spinner"></div><strong>INITIALIZING iGEEK FLIGHT LAB</strong><div id="BootMessage">WebGL2 · PBR arrays · shared deterministic scene</div></div></div>
+  <script type="module" src="/bandoWorld/static/BandoWorld.js"></script>
+</body>
+</html>

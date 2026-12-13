@@ -14,7 +14,7 @@ headers are untouched):
      injects using-declarations in namespace iGeek before the .hxx includes.
   3. SpaceMath.hxx / SpaceCaps.hxx include "../../CrabsTK/Math/Blas.h", which
      resolves from Worlds/ (not from Worlds/Space/) — the bridge passes
-     -I Worlds so the real /home/astar/AStarStarship/CrabsTK/Math/Blas.h is found.
+     -I Worlds so the real CrabsTK/Math/Blas.h is found.
 
 Not compiled: SpaceEnv (Environment/Gym layer). The demo drives the native
 TPaceStep/TSpacePid physics directly.

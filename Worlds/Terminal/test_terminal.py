@@ -26,7 +26,7 @@ class TerminalEngineTests(unittest.TestCase):
     mod = self._engine()
     s = mod.TermState()
     s = mod.TerminalEngine.default_state()
-    self.assertEqual(s.cwd, '/home/astar')
+    self.assertEqual(s.cwd, '/home/user')
     self.assertEqual(s.running, True)
     self.assertEqual(s.line_len, 0)
     # Screen should have prompt text
@@ -42,7 +42,7 @@ class TerminalEngineTests(unittest.TestCase):
     s.print_at('hello world\n')
     # Reset
     s.reset()
-    self.assertEqual(s.cwd, '/home/astar')
+    self.assertEqual(s.cwd, '/home/user')
     self.assertEqual(s.running, True)
     self.assertEqual(s.line_len, 0)
     # Screen should be back to prompt
@@ -55,7 +55,7 @@ class TerminalEngineTests(unittest.TestCase):
     s = mod.TerminalEngine.default_state()
     result = mod.TerminalEngine.step(s, 'p')
     self.assertEqual(result['cmd_name'], 'pwd')
-    self.assertEqual(result['cwd'], '/home/astar')
+    self.assertEqual(result['cwd'], '/home/user')
     self.assertIsNone(result.get('error'))
 
   def test_ls_command(self):

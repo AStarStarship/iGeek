@@ -30,22 +30,22 @@ void TSpaceInertia(TSpaceParams& p) {
   p.Izz = m / 12 * (hx2 + hy2);
 }
 BOL TSpaceParamsValid(TSpaceParams& p) {
-  return iGeek::IsFinite(p.mass) && p.mass > 0 &&
-      iGeek::IsFinite(p.half.x) && p.half.x > 0 && iGeek::IsFinite(p.half.y) && p.half.y > 0 &&
-      iGeek::IsFinite(p.half.z) && p.half.z > 0 &&
-      iGeek::IsFinite(p.Ixx) && p.Ixx > 0 && iGeek::IsFinite(p.Iyy) && p.Iyy > 0 &&
-      iGeek::IsFinite(p.Izz) && p.Izz > 0 &&
-      iGeek::IsFinite(p.dt) && p.dt > 0 && p.dt < 0.1 &&
-      iGeek::IsFinite(p.omega_max) && p.omega_max > 0 &&
-      iGeek::IsFinite(p.speed_max) && p.speed_max > 0;
+  return ::_::IsFinite(p.mass) && p.mass > 0 &&
+      ::_::IsFinite(p.half.x) && p.half.x > 0 && ::_::IsFinite(p.half.y) && p.half.y > 0 &&
+      ::_::IsFinite(p.half.z) && p.half.z > 0 &&
+      ::_::IsFinite(p.Ixx) && p.Ixx > 0 && ::_::IsFinite(p.Iyy) && p.Iyy > 0 &&
+      ::_::IsFinite(p.Izz) && p.Izz > 0 &&
+      ::_::IsFinite(p.dt) && p.dt > 0 && p.dt < 0.1 &&
+      ::_::IsFinite(p.omega_max) && p.omega_max > 0 &&
+      ::_::IsFinite(p.speed_max) && p.speed_max > 0;
 }
 BOL TSpaceStateValid(TSpaceState& s) {
   FPD n = s.qx * s.qx + s.qy * s.qy + s.qz * s.qz + s.qw * s.qw;
-  return iGeek::IsFinite(s.x) && iGeek::IsFinite(s.y) && iGeek::IsFinite(s.z) &&
-      iGeek::IsFinite(s.qx) && iGeek::IsFinite(s.qy) && iGeek::IsFinite(s.qz) && iGeek::IsFinite(s.qw) &&
-      iGeek::IsFinite(s.vx) && iGeek::IsFinite(s.vy) && iGeek::IsFinite(s.vz) &&
-      iGeek::IsFinite(s.wx) && iGeek::IsFinite(s.wy) && iGeek::IsFinite(s.wz) &&
-      iGeek::IsFinite(s.time) && Absolute(n - 1) < 1e-3 &&
+  return ::_::IsFinite(s.x) && ::_::IsFinite(s.y) && ::_::IsFinite(s.z) &&
+      ::_::IsFinite(s.qx) && ::_::IsFinite(s.qy) && ::_::IsFinite(s.qz) && ::_::IsFinite(s.qw) &&
+      ::_::IsFinite(s.vx) && ::_::IsFinite(s.vy) && ::_::IsFinite(s.vz) &&
+      ::_::IsFinite(s.wx) && ::_::IsFinite(s.wy) && ::_::IsFinite(s.wz) &&
+      ::_::IsFinite(s.time) && Absolute(n - 1) < 1e-3 &&
       Absolute(s.vx) < 1e6 && Absolute(s.vy) < 1e6 && Absolute(s.vz) < 1e6 &&
       Absolute(s.wx) < 1e6 && Absolute(s.wy) < 1e6 && Absolute(s.wz) < 1e6;
 }
@@ -55,8 +55,8 @@ BOL TSpaceStateValid(TSpaceState& s) {
 BOL TSpaceStep(TSpaceState& state, TSpaceParams& p,
               TSpaceControl& control) {
   if (!TSpaceParamsValid(p) || !TSpaceStateValid(state) ||
-      !iGeek::IsFinite(control.fx) || !iGeek::IsFinite(control.fy) || !iGeek::IsFinite(control.fz) ||
-      !iGeek::IsFinite(control.tx) || !iGeek::IsFinite(control.ty) || !iGeek::IsFinite(control.tz))
+      !::_::IsFinite(control.fx) || !::_::IsFinite(control.fy) || !::_::IsFinite(control.fz) ||
+      !::_::IsFinite(control.tx) || !::_::IsFinite(control.ty) || !::_::IsFinite(control.tz))
     return false;
   FPD h = p.dt / 2;
   FPD ax = control.fx / p.mass, ay = control.fy / p.mass, az = control.fz / p.mass;

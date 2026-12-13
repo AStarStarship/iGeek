@@ -14,7 +14,7 @@ namespace iGeek {
  * Payoffs: T > R > P > S (Temptation > Reward > Punishment > Sucker).
  * Typical values: T=5, R=3, P=1, S=0.
  *
- * The iGeek Env contract:
+ * The iGeek Environment contract:
  *   - Step(action) computes the per-step reward and stores it.
  *   - ComputeReward() is an interface hook that returns the last computed reward.
  *   - achieved_goal/desired_goal are set by Step() as IUD datums (0=C, 1=D).

@@ -70,7 +70,7 @@ static FPC GreedyReward(PacWorldGym& gym, Policy& pol) {
 }
 
 ISC main() {
-  // 1. Env steps + observation is fixed-length.
+  // 1. Environment steps + observation is fixed-length.
   {
     PacWorldEnv env(9, 9, 42);
     env.Reset(); env.Observe();

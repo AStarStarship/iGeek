@@ -62,10 +62,13 @@ BOL ManifestGetString(const ManifestDic* dic, const CHS* key,
   if (index < 0) return false;
   DTB type = _::TDicType_NC<DIC_D>(dic,
       dic->values.map.total, index);
-  if (type != _::_STA) return false;
+  if (type != _::_IUD) return false;
   const void* val = _::TDicValue_NC<DIC_D>(dic, index);
   if (IsError(val)) return false;
-  const CHA* str = _::CRef<const CHA>(_::TRef<IUW>(val));
+  /* A string value is stored as the 8-byte address of a nil-terminated
+     string (see ManifestSetString); the value slot holds the address as an
+     IUD, so dereference the slot, then reinterpret it as the string. */
+  const CHA* str = _::TRef<const CHA>(ISW(*_::TRef<const IUD>(val)));
   if (IsError(str)) return false;
   _::TSPrint(out, out_len, str);
   return true;
@@ -99,7 +102,12 @@ BOL ManifestGetFloat(const ManifestDic* dic, const CHS* key, FPC* out) {
 
 BOL ManifestSetString(ManifestDic* dic, const CHS* key, const CHA* value) {
   if (!dic || !key || !value) return false;
-  ISR index = _::TDicInsert<DIC_D>(dic, key, _::_STA, IUW(value));
+  /* Store the string as the 8-byte address (an IUD) of the nil-terminated
+     string. The ES string type (_STA) is not supported by the List/Dic value
+     storage (TBSeqWrite_NC writes it via the vector branch, not as a POD),
+     so the pointer is stored as a plain 8-byte IUD and read back by
+     ManifestGetString. */
+  ISR index = _::TDicInsert<DIC_D>(dic, key, _::_IUD, IUW(value));
   return index >= 0;
 }
 
@@ -111,7 +119,10 @@ BOL ManifestSetInt(ManifestDic* dic, const CHS* key, ISC value) {
 
 BOL ManifestSetFloat(ManifestDic* dic, const CHS* key, FPC value) {
   if (!dic || !key) return false;
-  ISR index = _::TDicInsert<DIC_D>(dic, key, _::_FPC, IUW(value));
+  /* Store the float's BITS (not a numeric conversion): the Dic value slot
+     holds an IUW, and ManifestGetFloat reads it back as FPC bits. */
+  const IUC bits = *_::TRef<const IUC>(&value);
+  ISR index = _::TDicInsert<DIC_D>(dic, key, _::_FPC, IUW(bits));
   return index >= 0;
 }
 
@@ -151,11 +162,10 @@ BOL EnvironmentManifestPrintJson(const ManifestDic* dic, ::_::ROut& out) {
       case _::_ISC: out << ISC(*_::TRef<const ISC>(val)); break;
       case _::_IUC: out << IUC(*_::TRef<const IUC>(val)); break;
       case _::_ISD: out << ISD(*_::TRef<const ISD>(val)); break;
-      case _::_IUD: out << IUD(*_::TRef<const IUD>(val)); break;
       case _::_FPC: out << FPC(*_::TRef<const FPC>(val)); break;
       case _::_FPD: out << FPD(*_::TRef<const FPD>(val)); break;
-      case _::_STA: {
-        const CHA* s = _::CRef<const CHA>(_::TRef<IUW>(val));
+      case _::_IUD: {
+        const CHA* s = _::TRef<const CHA>(ISW(*_::TRef<const IUD>(val)));
         out << '"';
         while (s && *s) {
           if (*s == '"') out << "\\\"";

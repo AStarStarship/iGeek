@@ -26,8 +26,8 @@
 #define _iGeekCore			25
 #define _iGeekMazeWorldCore			27
 #define _iGeekMazeWorldRelease			28
-#define _iGeekArmWorldCore			29
-#define _iGeekArmWorldRelease			30
+#define _iGeekArm2DCore			29
+#define _iGeekArm2DRelease			30
 #define _iGeekBikeWorldCore			31
 #define _iGeekBikeWorldRelease			32
 #define _iGeekCarWorldCore			33
@@ -66,19 +66,19 @@
 #define _iGeekTerminalWorldCore			64
 #define _iGeekTerminalWorldRelease			65
 #define _iGeekRelease			66
-#define _SeamN _iGeekArmWorldCore
+#define _SeamN _iGeekArm2DCore
 #include "../../ASCIICrabs/_Config.h"
 #define _Seam _SeamN
 #include "../../ASCIICrabs/Math.hxx"
 #include "../../ASCIICrabs/_Package.hxx"
 #include "../../ASCIICrabs/Test.hpp"
 #include "../_Package.hxx"
-#include "../../Worlds/Arm/ArmGym.hxx"
+#include "../../Worlds/Arm2D/ArmGym.hxx"
 #include "../../PPO.h"
 #include "../../LinearPolicy.hxx"
-#include "ArmWorld/01.Core.hxx"
+#include "ArmWorld2D/01.Core.hxx"
 int main() {
-  const CHA* r = ArmWorldTest::Core("arm-core");
+  const CHA* r = Arm2DTest::Core("arm-core");
   printf("\nCore() -> %s\n", r ? r : "ok");
   return r ? 1 : 0;
 }

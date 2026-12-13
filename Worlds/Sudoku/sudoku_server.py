@@ -73,6 +73,11 @@ from flask import Flask, g, jsonify, request, send_from_directory
 
 app = Flask(__name__, static_folder=None)
 app.config['MAX_CONTENT_LENGTH'] = 4096
+import sys
+from pathlib import Path as _Path
+sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+from _viewer import LoadSingleUserPassword, PasswordGate
+PasswordGate(app, LoadSingleUserPassword())
 sessions = {}
 sessions_lock = threading.RLock()
 
@@ -258,4 +263,4 @@ def Manifest():
 
 
 if __name__ == '__main__':
-  app.run(host='0.0.0.0', port=5004, debug=False, threaded=True)
+  app.run(host='0.0.0.0', port=6013, debug=False, threaded=True)

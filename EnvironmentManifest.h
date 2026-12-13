@@ -84,7 +84,7 @@ enum {
 
 /* ---- Non-template API (defined in EnvironmentManifest.hxx) ----------- */
 
-/* Initializes a manifest to safe defaults (zeroed, kind=Env, domain=Invalid,
+/* Initializes a manifest to safe defaults (zeroed, kind=Environment, domain=Invalid,
    determinism=Unknown, manifest_version=1). */
 void EnvironmentManifestInit(EnvironmentManifest* m);
 

@@ -1,0 +1,14 @@
+# _Seams.yaml -- BodyWorld module seams (sagittal 7-body biped).
+# Must list exactly the .hxx units present in this folder; the contiguous
+# global seam numbering is derived from module order in the root _Seams.yaml.
+
+engine: ["../../Worlds/BodyWorld/BodyWorld.hxx"]
+seams:
+  - name: _iGeekBodyWorldCore
+    depends: [_iGeekCore]
+    file: 01.Core.hxx
+    label: "Testing BodyWorld core..."
+  - name: _iGeekBodyWorldRelease
+    depends: [_iGeekBodyWorldCore]
+    file: 02.Release.hxx
+    label: "Testing BodyWorld release..."

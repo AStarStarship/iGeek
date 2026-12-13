@@ -6,8 +6,9 @@ using namespace iGeek;
 inline const CHA* iGeekRelease(const CHA* args) {
   // The release seam is the final sown test pass: it runs the complete
   // tree of every world's checks in one pass.
-  return TTestTree<Core, MazeWorldTest::MazeWorld, ArmWorldTest::ArmWorld,
+  return TTestTree<Core, MazeWorldTest::MazeWorld, Arm2DTest::Arm2D,
     BikeWorldTest::BikeWorld, CarWorldTest::CarWorld,
+    ArmTest::Arm,
     CardsWorldTest::CardsWorld, ClassicalTest::Classical,
     PacWorldTest::PacWorld,
     PolygonWorldTest::PolygonWorld,
@@ -15,7 +16,9 @@ inline const CHA* iGeekRelease(const CHA* args) {
     SudokuWorldTest::SudokuWorld, TileWorldTest::TileWorld,
     TypingWorldTest::TypingWorld,
     iGeekGymTest::Gym,
-    TerminalWorldTest::TerminalWorld>(args);
+    BoatWorldTest::BoatWorld,
+    TerminalWorldTest::TerminalWorld,
+    BodyWorldTest::BodyWorld>(args);
 }
 
 }  //< namespace iGeekTest

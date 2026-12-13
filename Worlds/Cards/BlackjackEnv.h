@@ -17,10 +17,10 @@ iGeek agent-training interface:
   - Observe()         returns a compact text percept of the table state.
   - Step(action)      applies an action (hit/stand) and returns the reward.
   - Done()            reports whether the round is over.
-  - ComputeReward()   the iGeek Env interface, scores achieved vs desired.
+  - ComputeReward()   the iGeek Environment interface, scores achieved vs desired.
 The percept is a nil-terminated CHA string the agent can tokenize.
 
-Note: this Env is standalone (not a TRoom) so it builds on the current
+Note: this Environment is standalone (not a TRoom) so it builds on the current
 ASCIICrabs core without depending on the TRoom template's Main()/Star()
 methods. It can be re-wrapped in a TRoom once those are stabilized.
 */
@@ -36,7 +36,7 @@ class BlackjackEnv {
   /* Destructor. */
   ~BlackjackEnv();
 
-  /* iGeek Env interface: scores the achieved goal against the desired goal.
+  /* iGeek Environment interface: scores the achieved goal against the desired goal.
   @param crabs The Crabs expression (nil for console).
   @param achieved_goal The goal state achieved this step.
   @param desired_goal The goal state the agent was aiming for.

@@ -106,6 +106,11 @@ def CreateApp():
 
 
 app = CreateApp()
+import sys
+from pathlib import Path as _Path
+sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+from _viewer import LoadSingleUserPassword, PasswordGate
+PasswordGate(app, LoadSingleUserPassword())
 
 if __name__ == '__main__':
-  app.run(host='0.0.0.0', port=5005, debug=False, threaded=True)
+  app.run(host='0.0.0.0', port=6004, debug=False, threaded=True)

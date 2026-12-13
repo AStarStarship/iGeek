@@ -120,6 +120,13 @@ inline void TerminalEnvironment::StepBatch() {
   const CHC cmds[TermWorldActionCount] = {CmdCharPwd, CmdCharLs, CmdCharEcho,
                                          CmdCharCd, CmdCharClear, CmdCharExit};
   for (ISC e = ISC(0); e < env_count_; ++e) {
+    /* Auto-reset a finished episode so the batch stays in lockstep: a
+       non-quit action after `exit` starts a fresh session. */
+    if (!kernel_.state_.running) {
+      TermStateInit(&kernel_.state_);
+      executed_ = 0;
+      steps_ = 0;
+    }
     const ISC a = actions_[e];
     FPC reward = FPC(-0.01f);
     BOL terminal = false;
@@ -129,14 +136,15 @@ inline void TerminalEnvironment::StepBatch() {
       cmd[1] = 0;
       const ISC n = TermStep(crabs_, cmd, out_, ISC(TermOutputMax));
       if (n > ISC(0)) {
-        reward = FPC(0.2f);
+        reward = FPC(0.1f);
         ++executed_;
       }
     }
-    /* `exit` clears the running flag in the kernel; that is the episode end. */
+    /* `exit` clears the running flag in the kernel; that is the episode end.
+       Quitting is always the worst reward (reward_low). */
     if (!kernel_.state_.running) {
       terminal = true;
-      reward = executed_ > ISC(0) ? FPC(1.0f) : FPC(-1.0f);
+      reward = FPC(-1.0f);
     }
     ++steps_;
     rewards_[e] = reward;
