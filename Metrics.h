@@ -7,7 +7,7 @@
 
 namespace iGeek {
 
-/* Metrics — the qualia measurement protocol primitives
+/* Metrics — the measurement protocol primitives
  * (iGeek AGENT_PLAN.md section 3.4, the "actual research contribution").
  *
  * These are world-agnostic accumulators: a world feeds them per-episode
@@ -73,7 +73,7 @@ struct StateRecord {
   void Capture(const IUC* words_in, ISC slots_in, ISC label);
 };
 
-/* A fixed-capacity collection of state records (no std::vector). The qualia
+/* A fixed-capacity collection of state records (no std::vector). The
  * state-space metrics (3.4) walk these: cluster by label, check stability,
  * and run the linear probe. */
 class StateRecordSet {

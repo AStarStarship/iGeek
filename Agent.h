@@ -84,7 +84,7 @@ class ReflexAgent : public AgentBase {
 
 /* Tier 3 — model-based reflex: maintains an internal AgentState world model.
 On each percept it updates the model; on Action() it reads the model. This
-is the tier whose internal state the qualia metrics probe (plan 3.4). */
+is the tier whose internal state the measurement protocol probes (AGENT_PLAN.md §3.4). */
 class ModelAgent : public AgentBase {
  public:
   ModelAgent(ISC action_count, ISC state_slots);
