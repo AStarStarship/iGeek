@@ -1,0 +1,127 @@
+<mujoco model="humanoid21">
+  <compiler angle="radian" inertiafromgeom="false" autolimits="true"/>
+  <option timestep="0.0025" integrator="RK4" impratio="100.0" cone="elliptic" gravity="0 0 -9.81"/>
+  <size nkey="0"/>
+  <worldbody>
+    <geom name="floor" type="plane" size="8 8 0.1" pos="0 0 0" condim="3" friction="0.9 0.9 0.005" rgba="0.5 0.5 0.55 1"/>
+      <body name="b0" pos="0.0 0.0 0.0">
+        <freejoint name="root"/>
+        <inertial pos="0.0 0.0 0.0" mass="10.0" diaginertia="0.3 0.4 0.3"/>
+        <body name="b1" pos="0.0 0.0 0.1">
+          <joint name="j0" type="hinge" axis="0.0 0.0 1.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.05" mass="1.0" diaginertia="0.02 0.02 0.01"/>
+          <body name="b2" pos="0.0 0.0 0.1">
+            <joint name="j1" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.05" mass="1.0" diaginertia="0.02 0.02 0.01"/>
+            <body name="b3" pos="0.0 0.0 0.1">
+              <joint name="j2" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.05" mass="1.0" diaginertia="0.02 0.02 0.01"/>
+              <body name="b4" pos="0.0 0.1 -0.05">
+                <joint name="j3" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.15" mass="4.0" diaginertia="0.05 0.05 0.01"/>
+                <body name="b5" pos="0.0 0.0 0.0">
+                  <joint name="j4" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.0" mass="0.1" diaginertia="0.001 0.001 0.001"/>
+                  <body name="b6" pos="0.0 0.0 0.0">
+                    <joint name="j5" type="hinge" axis="0.0 0.0 1.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.0" mass="0.1" diaginertia="0.001 0.001 0.001"/>
+                    <body name="b7" pos="0.0 0.0 -0.35">
+                      <joint name="j6" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.175" mass="3.0" diaginertia="0.04 0.04 0.01"/>
+                      <body name="b8" pos="0.0 0.0 -0.4">
+                        <joint name="j7" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.03" mass="1.0" diaginertia="0.01 0.02 0.03"/>
+                        <body name="b9" pos="0.0 0.0 -0.05">
+                          <joint name="j8" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.0" mass="0.1" diaginertia="0.001 0.001 0.001"/>
+                          <geom name="c9_0.11_0.05" type="sphere" size="0.002" pos="0.11 0.05 -0.038" condim="3" friction="0.9 0.9 0.005" rgba="0.9 0.3 0.3 1"/>
+                          <geom name="c9_-0.11_0.05" type="sphere" size="0.002" pos="-0.11 0.05 -0.038" condim="3" friction="0.9 0.9 0.005" rgba="0.9 0.3 0.3 1"/>
+                          <geom name="c9_0.11_-0.05" type="sphere" size="0.002" pos="0.11 -0.05 -0.038" condim="3" friction="0.9 0.9 0.005" rgba="0.9 0.3 0.3 1"/>
+                          <geom name="c9_-0.11_-0.05" type="sphere" size="0.002" pos="-0.11 -0.05 -0.038" condim="3" friction="0.9 0.9 0.005" rgba="0.9 0.3 0.3 1"/>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+              <body name="b10" pos="0.0 -0.1 -0.05">
+                <joint name="j9" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.15" mass="4.0" diaginertia="0.05 0.05 0.01"/>
+                <body name="b11" pos="0.0 0.0 0.0">
+                  <joint name="j10" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.0" mass="0.1" diaginertia="0.001 0.001 0.001"/>
+                  <body name="b12" pos="0.0 0.0 0.0">
+                    <joint name="j11" type="hinge" axis="0.0 0.0 1.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.0" mass="0.1" diaginertia="0.001 0.001 0.001"/>
+                    <body name="b13" pos="0.0 0.0 -0.35">
+                      <joint name="j12" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.175" mass="3.0" diaginertia="0.04 0.04 0.01"/>
+                      <body name="b14" pos="0.0 0.0 -0.4">
+                        <joint name="j13" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.03" mass="1.0" diaginertia="0.01 0.02 0.03"/>
+                        <body name="b15" pos="0.0 0.0 -0.05">
+                          <joint name="j14" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.0" mass="0.1" diaginertia="0.001 0.001 0.001"/>
+                          <geom name="c15_0.11_0.05" type="sphere" size="0.002" pos="0.11 0.05 -0.038" condim="3" friction="0.9 0.9 0.005" rgba="0.9 0.3 0.3 1"/>
+                          <geom name="c15_-0.11_0.05" type="sphere" size="0.002" pos="-0.11 0.05 -0.038" condim="3" friction="0.9 0.9 0.005" rgba="0.9 0.3 0.3 1"/>
+                          <geom name="c15_0.11_-0.05" type="sphere" size="0.002" pos="0.11 -0.05 -0.038" condim="3" friction="0.9 0.9 0.005" rgba="0.9 0.3 0.3 1"/>
+                          <geom name="c15_-0.11_-0.05" type="sphere" size="0.002" pos="-0.11 -0.05 -0.038" condim="3" friction="0.9 0.9 0.005" rgba="0.9 0.3 0.3 1"/>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+              <body name="b16" pos="0.0 0.18 0.15">
+                <joint name="j15" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.15" mass="2.0" diaginertia="0.02 0.02 0.005"/>
+                <body name="b17" pos="0.0 0.0 0.0">
+                  <joint name="j16" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.0" mass="0.1" diaginertia="0.001 0.001 0.001"/>
+                  <body name="b18" pos="0.0 0.0 -0.3">
+                    <joint name="j17" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.15" mass="1.5" diaginertia="0.015 0.015 0.004"/>
+                  </body>
+                </body>
+              </body>
+              <body name="b19" pos="0.0 -0.18 0.15">
+                <joint name="j18" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.15" mass="2.0" diaginertia="0.02 0.02 0.005"/>
+                <body name="b20" pos="0.0 0.0 0.0">
+                  <joint name="j19" type="hinge" axis="1.0 0.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 0.0" mass="0.1" diaginertia="0.001 0.001 0.001"/>
+                  <body name="b21" pos="0.0 0.0 -0.3">
+                    <joint name="j20" type="hinge" axis="0.0 1.0 0.0" pos="0 0 0" armature="0.3"/>
+        <inertial pos="0.0 0.0 -0.15" mass="1.5" diaginertia="0.015 0.015 0.004"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+  </worldbody>
+  <actuator>
+    <general name="a0" joint="j0" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a1" joint="j1" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a2" joint="j2" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a3" joint="j3" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a4" joint="j4" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a5" joint="j5" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a6" joint="j6" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a7" joint="j7" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a8" joint="j8" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a9" joint="j9" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a10" joint="j10" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a11" joint="j11" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a12" joint="j12" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a13" joint="j13" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a14" joint="j14" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a15" joint="j15" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a16" joint="j16" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a17" joint="j17" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a18" joint="j18" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a19" joint="j19" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+    <general name="a20" joint="j20" gaintype="fixed" gainprm="2000.0" biastype="affine" biasprm="0 -2000.0 -200.0" forcerange="-100.0 100.0" ctrlrange="-3.2 3.2"/>
+  </actuator>
+</mujoco>

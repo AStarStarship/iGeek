@@ -27,32 +27,63 @@ Exit: 0 = clean, 1 = unallowlisted hit(s).
 import argparse
 import pathlib
 import re
+import fnmatch
 import subprocess
 import sys
 
 
 _RUN = re.compile(r"[A-Za-z0-9]+")
 _WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z][a-z0-9]*|[a-z0-9]+")
+_IDENT = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[_.][A-Za-z][A-Za-z0-9]*)+")
 
 
-def _candidates(text, span=3):
+def _candidates(text, span=3, lower=True):
     """Identifier-ish strings present in `text`, for exact-set membership tests.
 
     Per alphanumeric run: the run, its CamelCase pieces, and joins of adjacent
     pieces within that run (recovers a glued token from `My<T>Codec`). Joins never
     cross a run boundary, so `"Gate%d"` cannot fuse into a token. `_`/`.`-joined
     identifiers are tried too, since `x_y` and `xY` name the same thing.
+
+    `lower=True` is the default identifier-normalized set (case-insensitive
+    tokens). `lower=False` preserves case for `cs:` tokens, so a short English
+    colliding token stops matching an ordinary lowercase word while a project
+    identifier still matches.
     """
+    norm = (lambda s: s.lower()) if lower else (lambda s: s)
     out = set()
     for run in _RUN.findall(text):
-        parts = [w.lower() for w in _WORD.findall(run)]
-        out.add(run.lower())
+        parts = [norm(w) for w in _WORD.findall(run)]
+        out.add(norm(run))
         out.update(parts)
         for n in range(2, span + 1):
             out.update("".join(parts[i:i + n]) for i in range(len(parts) - n + 1))
-    out.update((a + b).lower() for a, b in
-               re.findall(r"([A-Za-z][A-Za-z0-9]*)[_.]([A-Za-z][A-Za-z0-9]*)", text))
+    # Identifier chains: join across every '_'/'.' boundary, not just a
+    # pair, so a three-part snake_case token or file_name.ext.txt is exposed.
+    for ident in _IDENT.findall(text):
+        parts = [norm(w) for w in _WORD.findall(ident)]
+        out.add(norm(ident).replace("_", "").replace(".", ""))
+        out.update(parts)
+        for n in range(2, span + 1):
+            out.update("".join(parts[i:i + n]) for i in range(len(parts) - n + 1))
     return out
+
+
+def _path_allowed(rel, allow):
+    """True when a glob rule in the allowlist covers this repo-relative path.
+
+    Rules ending in `/**` are directory prefixes; other glob rules use fnmatch.
+    Exact `path:line` / `path:0` rules are handled by the caller.
+    """
+    for rule in allow:
+        if rule.endswith("/**"):
+            prefix = rule[:-3]
+            if rel == prefix or rel.startswith(prefix + "/"):
+                return True
+        elif "*" in rule or "?" in rule:
+            if fnmatch.fnmatch(rel, rule):
+                return True
+    return False
 
 
 def _publish_files(root):
@@ -60,7 +91,8 @@ def _publish_files(root):
     root = pathlib.Path(root).resolve()
     if (root / ".git").exists():
         out = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-co", "--exclude-standard"],
+            ["git", "-C", str(root), "ls-files", "--cached", "--others",
+             "--exclude-standard"],
             capture_output=True, text=True, check=True).stdout
         for rel in out.splitlines():
             p = root / rel
@@ -90,8 +122,15 @@ def main(argv):
     ap.add_argument("root", help="repo root to scan")
     args = ap.parse_args(argv)
 
-    tokens = [t.strip() for t in pathlib.Path(args.tokens).read_text().splitlines()
-              if t.strip()]
+    tokens = []
+    for raw in pathlib.Path(args.tokens).read_text().splitlines():
+        raw = raw.strip()
+        if not raw:
+            continue
+        if raw.startswith("cs:"):
+            tokens.append((raw[3:], True))
+        else:
+            tokens.append((raw, False))
     allow = {l.strip() for l in pathlib.Path(args.allow).read_text().splitlines()
              if l.strip()}
 
@@ -102,16 +141,23 @@ def main(argv):
         if text is None:
             continue
         rel = p.relative_to(root).as_posix()
-        path_hit = _candidates(rel)
-        for tok in tokens:
-            if tok.casefold() in path_hit and f"{rel}:0" not in allow:
+        path_ci = _candidates(rel)
+        path_cs = _candidates(rel, lower=False)
+        for tok, cs in tokens:
+            needle = tok if cs else tok.lower()
+            pool = path_cs if cs else path_ci
+            if needle in pool and not _path_allowed(rel, allow) \
+                    and f"{rel}:0" not in allow:
                 hits.append((rel, 0, tok, "<path>"))
         for i, line in enumerate(text.splitlines(), 1):
-            cands = _candidates(line)
-            for tok in tokens:
-                if tok.casefold() in cands:
+            cands_ci = _candidates(line)
+            cands_cs = _candidates(line, lower=False)
+            for tok, cs in tokens:
+                needle = tok if cs else tok.lower()
+                pool = cands_cs if cs else cands_ci
+                if needle in pool:
                     key = f"{rel}:{i}"
-                    if key not in allow:
+                    if key not in allow and not _path_allowed(rel, allow):
                         hits.append((rel, i, tok, line.strip()))
 
     for rel, line, tok, text in hits:

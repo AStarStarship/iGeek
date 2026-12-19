@@ -23,7 +23,7 @@ DroneWorld2D::DroneWorld2D(const DroneParams& params, IUD seed)
   manifest_.kind = ManifestKindEnv;
   manifest_.domain = ManifestDomainRobotics;
   TSPrint(manifest_.description, ISW(ManifestDescriptionLen),
-          "quadrotor physics environment with SCRIPT protocol support");
+          "quadrotor hover-and-reach-gate task with discrete + continuous control");
   TSPrint(manifest_.modality, ISW(ManifestModalityLen), "vector");
   manifest_.reward_low = FPC(-1.0);
   manifest_.reward_high = FPC(1.0);
@@ -39,59 +39,50 @@ DroneWorld2D::DroneWorld2D(const DroneParams& params, IUD seed)
   Reset();
 }
 
+/* Seed-derived initial pose/attitude: deterministic per seed, varied across
+   seeds. Only altitude (pose) and yaw (attitude) are perturbed so the first
+   task stays a clean, provably-learnable hover; x/y/roll/pitch/velocity
+   perturbation is a later increment (it couples lateral + attitude control). */
 void DroneWorld2D::Reset() {
-  state_ = DroneState();  // zero state
+  state_ = DroneState();
   status_ = DroneRunning;
+  hover_hold_ = 0;
+  IUD s = seed_ ? seed_ : 1;
+  auto draw = [&s]() -> FPD {
+    s = s * 6364136223846793005ULL + 1442695040888963407ULL;
+    return FPD((s >> 11) & 0xFFFFFFFFu) / FPD(0xFFFFFFFFu);
+  };
+  state_.z = 1.0 + draw() * 7.0;                 // [1, 8) m: below & above GoalHeight
+  state_.yaw = (draw() * 2.0 - 1.0) * 3.14159265358979;  // [-pi, pi) rad
+}
+
+FPD DroneWorld2D::TipError() {
+  return ::_::SquareRoot(state_.roll * state_.roll + state_.pitch * state_.pitch);
 }
 
 FPC DroneWorld2D::Step(ISC action) {
   if (Done()) return 0;
-  /* Map categorical action to DroneControl.
-     Actions:
-     0: hover (zero control)
-     1: increase thrust
-     2: decrease thrust
-     3: roll left
-     4: roll right
-     5: pitch forward
-     6: pitch backward
-     7: yaw left
-     8: yaw right
-  */
+  /* Categorical actions: hover / thrust up / thrust down / roll / pitch / yaw.
+     Hover is EXACT trim (mass * g) so it no longer climbs (the old 15 N hover
+     vs 14.715 N weight induced the unbounded-climb defect); up/down are clear
+     climb/descend magnitudes. */
   if (action < 0 || action >= DroneActionCount) {
     status_ = DroneInvalid;
     return -10;
   }
   DroneControl control = {};
   FPD tau = 1.0;  // control magnitude
+  const FPD trim = params_.mass * 9.81;
   switch (action) {
-    case 0: /* Hover: positive thrust to maintain altitude */
-      control.thrust = 15.0;  // ~10N thrust (near weight of 1.5kg drone)
-      break;
-    case 1: /* Increase thrust */
-      control.thrust = params_.max_thrust * 0.5;
-      break;
-    case 2: /* Decrease thrust */
-      control.thrust = 5.0;
-      break;
-    case 3: /* Roll left */
-      control.tau_phi = -tau;
-      break;
-    case 4: /* Roll right */
-      control.tau_phi = tau;
-      break;
-    case 5: /* Pitch forward */
-      control.tau_theta = -tau;
-      break;
-    case 6: /* Pitch backward */
-      control.tau_theta = tau;
-      break;
-    case 7: /* Yaw left */
-      control.tau_psi = -tau;
-      break;
-    case 8: /* Yaw right */
-      control.tau_psi = tau;
-      break;
+    case 0: control.thrust = trim;                    break;  // hover (trim)
+    case 1: control.thrust = params_.max_thrust * 0.8f; break;  // climb
+    case 2: control.thrust = trim * 0.3f;             break;  // descend
+    case 3: control.tau_phi = -tau;                   break;  // roll left
+    case 4: control.tau_phi = tau;                    break;  // roll right
+    case 5: control.tau_theta = -tau;                 break;  // pitch forward
+    case 6: control.tau_theta = tau;                  break;  // pitch backward
+    case 7: control.tau_psi = -tau;                   break;  // yaw left
+    case 8: control.tau_psi = tau;                    break;  // yaw right
   }
   return StepControl(control);
 }
@@ -102,21 +93,48 @@ FPC DroneWorld2D::StepControl(DroneControl& control) {
       !iGeek::IsFinite(control.tau_phi) || !iGeek::IsFinite(control.tau_theta) ||
       !iGeek::IsFinite(control.tau_psi)) {
     status_ = DroneInvalid;
-    return -10;
+    return -1.0f;
   }
   bool ok = DroneStep(state_, params_, control);
   if (!ok) {
     status_ = DroneInvalid;
-    return -10;
+    return -1.0f;
   }
-  /* Sparse reward: positive if we've gained height, negative if we've lost it. */
-  FPC reward = 0.0;
-  if (state_.z > 5.0) {
-    reward = 0.1;
-  } else if (state_.z < 0) {
-    reward = -1.0;  // crashed
+  /* Crash: below ground. Terminal, worst reward. */
+  if (state_.z < 0.0) {
+    status_ = DroneCrash;
+    return -1.0f;
   }
-  if (!Done() && state_.time >= IUD(MaxFrames * params_.dt)) status_ = DroneTimeout;
+  /* Dense shaped reward toward (GoalHeight, gate target, upright). At the
+     target the reward is +1.0 per step; altitude error and tilt shrink it.
+     Velocity is deliberately NOT in the reward: on the discrete 9-action
+     surface any velocity term makes the first climb step pay less than
+     hovering, trapping PPO in the spawn pose. Settling is enforced by the
+     success band and the continuous trim proof instead. Clamped to [-1,1]. */
+  const FPD alt_err = ::_::Absolute(state_.z - GoalHeight);
+  const FPD vz_abs = ::_::Absolute(state_.vz);
+  const FPD tip = TipError();
+  const FPD dx = state_.x - target_x_;
+  const FPD dy = state_.y - target_y_;
+  const FPD horiz = ::_::SquareRoot(dx * dx + dy * dy);
+  FPC reward = 1.0f - 0.30f * FPC(alt_err) - 0.05f * FPC(tip) -
+               0.005f * FPC(horiz);
+  if (reward > 1.0f) reward = 1.0f;
+  if (reward < -1.0f) reward = -1.0f;
+  /* Success: sustained hover in the band (and inside GateRadius of the target,
+     trivially true when the target is above spawn). */
+  const BOL in_band = (alt_err < HoverTolerance) && (vz_abs < HoverVelTol) &&
+                      (tip < TipTol) && (horiz < GateRadius);
+  if (in_band) {
+    if (++hover_hold_ >= HoldSteps) {
+      status_ = DroneSuccess;
+      return 1.0f;
+    }
+  } else {
+    hover_hold_ = 0;
+  }
+  /* Timeout on the frame budget. */
+  if (state_.time >= FPD(MaxFrames) * params_.dt) status_ = DroneTimeout;
   return reward;
 }
 

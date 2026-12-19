@@ -17,6 +17,7 @@ inline const CHA* iGeekRelease(const CHA* args) {
     TypingWorldTest::TypingWorld,
     iGeekGymTest::Gym,
     BoatWorldTest::BoatWorld,
+    DroneWorld2DTest::DroneWorld2D,
     TerminalWorldTest::TerminalWorld,
     BodyWorldTest::BodyWorld>(args);
 }

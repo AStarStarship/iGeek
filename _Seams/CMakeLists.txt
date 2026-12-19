@@ -26,8 +26,11 @@ add_executable(iGeek "_Seams.cpp")
 
 # Reuse the current seam identifiers without compiling the unrelated world
 # rollup into the standalone demo. Keep all implementation in one TU.
-file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/_Seams.cpp" ARM_SEAM_DEFINES
-     REGEX "^#define ")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/SeamTable.h" ARM_SEAM_DEFINES
+     REGEX "^#define _")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/_Seams.cpp" ARM_SEAMN_LINE
+     REGEX "^#define _SeamN ")
+list(APPEND ARM_SEAM_DEFINES ${ARM_SEAMN_LINE})
 string(REPLACE ";" "\n" ARM_SEAM_DEFINES "${ARM_SEAM_DEFINES}")
 set(ARM_PRELUDE "${ARM_SEAM_DEFINES}\n
 #include <ASCIICrabs/_Config.h>
@@ -91,3 +94,9 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/BoatWorldChecks.cpp"
      "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/BoatWorld/BoatWorldChecks.cpp\"\n")
 add_executable(BoatWorldChecks "${CMAKE_CURRENT_BINARY_DIR}/BoatWorldChecks.cpp")
 add_test(NAME BoatWorldChecks COMMAND BoatWorldChecks)
+
+# --- TerminalWorld seam binary (one .cpp per artifact) ----------------------
+file(WRITE "${CMAKE_BINARY_DIR}/TerminalWorldSeams.cpp"
+     "#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Terminal/_Seams.cpp\"\n")
+add_executable(TerminalWorldSeams "${CMAKE_BINARY_DIR}/TerminalWorldSeams.cpp")
+add_test(NAME TerminalWorldSeams COMMAND TerminalWorldSeams)

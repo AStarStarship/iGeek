@@ -55,7 +55,10 @@ class TLinearPolicy : public Policy {
   }
 
   void Forward(TensorFPC observation, TensorFPC& logits, TensorFPC& values) override {
-    if (!built_) Build(12345);
+    /* Lazy build must use the seed the caller asked for. It used to build with
+       the literal 12345, so every TLinearPolicy in the tree started from the
+       same weights and "seed 11 vs 12" experiments were the same run twice. */
+    if (!built_) Build(seed_ ? seed_ : 12345);
     TensorFPCMatMul(observation, W_, logits); TensorFPCAddBiasInPlace(logits, b_);
     TensorFPCMatMul(observation, W_v_, values); TensorFPCAddBiasInPlace(values, b_v_);
   }
@@ -91,21 +94,109 @@ class TLinearPolicy : public Policy {
                 TensorFPC advantages, TensorFPC old_logp,
                 TensorFPC values, TensorFPC returns,
                 TensorFPC& grad_logits, TensorFPC& grad_value) override {
-    // Same base-gradient math as TransformerPolicy::Backward (verified by M4).
-    (void)old_logp;
+    // Legacy path (clip_eps_ >= 1) is plain policy gradient. Corrected path
+    // (clip_eps_ < 1) applies the PPO ratio and the two-sided clip.
     ISC B = logits.rows_, A = logits.cols_;
+    const BOL clipping = clip_eps_ < 1.0f;
     for (ISC b = 0; b < B; ++b) {
       TensorFPC row = TensorFPCAlloc(1, A);
       for (ISC a = 0; a < A; ++a) row.At(0, a) = logits.At(b, a);
       TensorFPCSoftmaxInPlace(row);
       ISC a_b = (actions != _NilP) ? actions[b] : 0;
       FPC adv = advantages.At(b, 0);
+      FPC ratio = 1.0f;
+      BOL active = true;
+      if (clipping) {
+        if (old_logp.rows_ > 0 && old_logp.cols_ > 0) {
+          const FPC p_b = row.At(0, a_b);
+          if (p_b > 0.0f) ratio = FPC(exp(FPC(log(p_b)) - old_logp.At(b, 0)));
+        }
+        const FPC lo = 1.0f - clip_eps_, hi = 1.0f + clip_eps_;
+        active = (adv >= 0.0f) ? (ratio <= hi) : (ratio >= lo);
+      }
       for (ISC a = 0; a < A; ++a) {
         FPC onehot = (a == a_b) ? 1.0f : 0.0f;
-        grad_logits.At(b, a) = -adv * (onehot - row.At(0, a));
+        grad_logits.At(b, a) = active ? -adv * ratio * (onehot - row.At(0, a)) : 0.0f;
       }
       TensorFPCFree(row);
-      grad_value.At(b, 0) = 2.0f * (values.At(b, 0) - returns.At(b, 0));
+      grad_value.At(b, 0) = 0.0f;
+      /* Huber-style clamp on the critic error. PacWorld pays up to +500 for a
+         bonus, so raw returns reach ~1e3; a plain 2*(v-ret) gradient at lr 0.1
+         sent W_v to +inf within 50 rollouts and the whole policy to NaN. The
+         clamp bounds the step without changing the loss when |miss| <= 10. */
+      {
+        FPC miss = values.At(b, 0) - returns.At(b, 0);
+        const FPC lim = 10.0f;
+        if (miss > lim) miss = lim;
+        else if (miss < -lim) miss = -lim;
+        grad_value.At(b, 0) = 2.0f * miss;
+      }
+    }
+  }
+
+  /* Extended backward (PPO coefficients live): identical to Backward plus
+     - entropy bonus: grad_logits += ent_coef * p_a * (log p_a + H) (the
+       gradient of -ent_coef * H wrt logits, standard softmax entropy);
+     - value gradient scaled by vf_coef;
+     - PPO value clipping: clip value against old_values by +-vf_clip_eps. */
+  void BackwardAdv(TensorFPC logits, const ISC* actions,
+                   TensorFPC advantages, TensorFPC old_logp,
+                   TensorFPC values, TensorFPC returns,
+                   TensorFPC& grad_logits, TensorFPC& grad_value,
+                   FPC ent_coef, FPC vf_coef, FPC vf_clip_eps,
+                   TensorFPC old_values) override {
+    ISC B = logits.rows_, A = logits.cols_;
+    const BOL clipping = clip_eps_ < 1.0f;
+    const BOL vclip = vf_clip_eps > 0.0f;
+    for (ISC b = 0; b < B; ++b) {
+      TensorFPC row = TensorFPCAlloc(1, A);
+      for (ISC a = 0; a < A; ++a) row.At(0, a) = logits.At(b, a);
+      TensorFPCSoftmaxInPlace(row);
+      ISC a_b = (actions != _NilP) ? actions[b] : 0;
+      FPC adv = advantages.At(b, 0);
+      FPC ratio = 1.0f;
+      BOL active = true;
+      if (clipping) {
+        if (old_logp.rows_ > 0 && old_logp.cols_ > 0) {
+          const FPC p_b = row.At(0, a_b);
+          if (p_b > 0.0f) ratio = FPC(exp(FPC(log(p_b)) - old_logp.At(b, 0)));
+        }
+        const FPC lo = 1.0f - clip_eps_, hi = 1.0f + clip_eps_;
+        active = (adv >= 0.0f) ? (ratio <= hi) : (ratio >= lo);
+      }
+      // Per-row entropy H = -sum_a p_a log p_a.
+      FPC H = 0.0f;
+      for (ISC a = 0; a < A; ++a) {
+        FPC p = row.At(0, a);
+        if (p > 0.0f) H -= p * FPC(log(p));
+      }
+      for (ISC a = 0; a < A; ++a) {
+        FPC onehot = (a == a_b) ? 1.0f : 0.0f;
+        FPC g = active ? -adv * ratio * (onehot - row.At(0, a)) : 0.0f;
+        // d(-ent_coef * H)/dlogits = -ent_coef * dH/dlogits
+        //   = +ent_coef * p_a * (log p_a + H).
+        const FPC p = row.At(0, a);
+        if (p > 0.0f) g += ent_coef * p * (FPC(log(p)) + H);
+        grad_logits.At(b, a) = g;
+      }
+      TensorFPCFree(row);
+      // Value head: Huber clamp (unchanged), then value-clip, then vf_coef.
+      FPC miss = values.At(b, 0) - returns.At(b, 0);
+      const FPC lim = 10.0f;
+      if (miss > lim) miss = lim;
+      else if (miss < -lim) miss = -lim;
+      if (vclip && old_values.rows_ > 0 && old_values.cols_ > 0) {
+        FPC v_old = old_values.At(b, 0);
+        FPC diff = values.At(b, 0) - v_old;
+        if (diff > vf_clip_eps) diff = vf_clip_eps;
+        else if (diff < -vf_clip_eps) diff = -vf_clip_eps;
+        const FPC v_clipped = v_old + diff;
+        const FPC miss_clipped = v_clipped - returns.At(b, 0);
+        /* L = 0.5 * max(miss^2, miss_clipped^2); the clipped branch is treated
+           as constant, so when it dominates the gradient vanishes. */
+        if (miss_clipped * miss_clipped > miss * miss) miss = 0.0f;
+      }
+      grad_value.At(b, 0) = vf_coef * 2.0f * miss;
     }
   }
 

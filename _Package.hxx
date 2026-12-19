@@ -30,6 +30,8 @@
 // 4. Learning.
 #include "PolicyNet.hxx"
 #include "Gym.hxx"
+#include "GymSlab.h"
+#include "GymBatch.h"
 #include "PPO.hxx"
 
 // 5. Agent tiers + metrics.

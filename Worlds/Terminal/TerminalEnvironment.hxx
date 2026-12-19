@@ -43,7 +43,6 @@ static void CarveBatchArrays(TList<LST_P>* floor_list,
 
 inline TerminalEnvironment::TerminalEnvironment()
     : iGeek::Gym("terminal_world") {
-  Room()->SetRoomName("terminal_world_room");
   // Batch shape: one terminal session, observation features, action_count actions
   // — the five batch arrays the PPO loop indexes [env][feature].
   env_count_ = TermWorldEnvironmentCount;
@@ -73,7 +72,7 @@ inline TerminalEnvironment::TerminalEnvironment()
 
   /* The Room IS the environment; give it the name the door/manifest refer to.
      Must fit _CrabsRoomNameLengthMax (16 incl. NUL), or it is truncated. */
-  room_.SetRoomName("terminal_room");
+  Room()->SetRoomName("terminal_room");
 
   // The POD manifest (the in-Room contract). String fields are written
   // with the built-in TSPrint (Stringf.hpp) — no CopyStr wrapper.
@@ -99,6 +98,16 @@ inline TerminalEnvironment::TerminalEnvironment()
 #ifdef _iGeekTerminalWorldCore
   manifest_.seam_number = _iGeekTerminalWorldCore;
 #endif
+  // Manifest v2 typed action/observation spaces (Draft 7 §3). The world
+  // declares one discrete categorical (TermWorldActionCount shell commands),
+  // FPC observations, a single agent, and the terminal state as the per-env
+  // private world state. GymSlabLayoutCompute and the manifest JSON consume
+  // these to shape the policy head and the caller-owned slab.
+  manifest_.manifest_version = ISC(2);
+  manifest_.action_space_kind = iGeek::ManifestActionDiscrete;
+  manifest_.observation_dtype = iGeek::ManifestObsFPC;
+  manifest_.agents_per_env = ISC(1);
+  manifest_.world_state_bytes = ISC(sizeof(TTerminalState));
   // The JSON (dictionary) form of the manifest is NOT built here. It is
   // bridged from this POD into a TDic that the Chinese Room places on
   // wall 0 (the manifest/config wall) using the Wall's dynamic memory —

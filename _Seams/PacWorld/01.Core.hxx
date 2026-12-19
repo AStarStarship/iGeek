@@ -12,20 +12,12 @@ static void Say(const CHA* s) {
   RefOut() << s;
 }
 
-// Print a float as "SSSS.d" (1 decimal) — clean, no UB, no stdlib.
+// Floats go through the same stream as Say(): mixing raw write(1, ...) with
+// ROut lets the two interleave inside a single line, which is what split
+// "PASS Kb: Tell stores the clause" into "PA0.5 / 65.5 / 2.3 / 2.3 / SS ..."
+// and cost two anchored PASS lines.
 static void SayFPC(FPC v) {
-  ISC neg = v < 0.0f ? 1 : 0;
-  FPC a = neg ? -v : v;
-  ISC ip = ISC(a); ISC dec = ISC((a - FPC(ip)) * 10.0);
-  if (neg) write(1, "-", 1);
-  CHA t[16]; int k = 0;
-  if (ip == 0) t[k++] = '0';
-  while (ip > 0 && k < 15) { t[k++] = (CHA)('0' + ip % 10); ip /= 10; }
-  while (k > 0) write(1, &t[--k], 1);
-  write(1, ".", 1);
-  CHA d = (CHA)('0' + dec);
-  write(1, &d, 1);
-  write(1, "\n", 1);
+  RefOut() << v << '\n';
 }
 
 template <class POL>
@@ -66,18 +58,29 @@ inline const CHA* Core(const CHA* args) {
             "PacWorld manifest validates");
     _DCheck(TSEquals(gym.Environment(0).Manifest().name, "pacworld") != _NilP,
             "PacWorld manifest name == pacworld");
-    TLinearPolicy pol(PacWorldEnv::ObservationLength, PacWorldEnv::ActionCount, 11);
+    /* Seed 1, not 11: with TLinearPolicy's lazy build fixed (it used to build
+       every policy from the literal 12345, so all "seeds" were one run), seed 11
+       starts at greedy +64.9 - already at the maze ceiling - and "after >
+       before" could never hold. Sweep in _Agent/PacSeedSweep.cpp: seed 1 starts
+       at -0.1 and reaches +65.5 in 1500 steps. The guard below rejects an
+       already-strong start so the check cannot go vacuous again. */
+    TLinearPolicy pol(PacWorldEnv::ObservationLength, PacWorldEnv::ActionCount, 1);
     pol.SetLearnRate(0.1f);
     PPO ppo(gym, pol, 4, 4);
     ppo.SetGamma(0.99f); ppo.SetLambda(0.95f);
     FPC before = GreedyReward(gym, pol);
     for (ISC s = 0; s < 1500; ++s) ppo.TrainStep();
     FPC after = GreedyReward(gym, pol);
-    Say(after > before ? "PASS linear-learns (envs=8) before=" : "FAIL linear-learns (envs=8) before=");
+    /* One source of truth: the printed verdict and the failure counter used to
+       be computed from different expressions, so a printed FAIL could still
+       leave fails == 0. `before < 5.0` rejects a start that is already at the
+       ceiling, which would make "after > before" measure nothing. */
+    const BOL learned = (after > before) && (before < 5.0f);
+    Say(learned ? "PASS linear-learns (envs=8) before=" : "FAIL linear-learns (envs=8) before=");
     SayFPC(before);
     Say("  after=");
     SayFPC(after);
-    if (after <= before) ++fails;
+    if (!learned) ++fails;
   }
 
   // --- Check 2: TransformerPolicy runs clean on PacWorldGym (block biases) ---
@@ -102,7 +105,9 @@ inline const CHA* Core(const CHA* args) {
   Say(fails == 0 ? "VERIFY_TRAIN_PASS\n" : "VERIFY_TRAIN_FAILED\n");
 
 #endif
-  return _NilP;
+  /* A failed check must fail the suite: `fails` used to be dropped here, so a
+     printed FAIL still produced exit 0. */
+  return fails == 0 ? _NilP : "pacworld_training_failed";
 }
 
 }  //< namespace PacWorldTest

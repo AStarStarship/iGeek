@@ -48,7 +48,7 @@ cmake --build <build-dir> -j8
 ```
 
 - `iGeek` is the seam-suite rollup. A green run prints one `PASS ...` line per
-  check (269 on 2026-12-12) and ends with
+  check (305 on 2026-12-13) and ends with
   `Unit tests completed successfully! (:-)+=<`, exit 0.
 - Also verified building: `ArmHeadless`, `BoatWorldChecks`.
 - **Known-stale targets** (path drift after the `Worlds/` rename — the targets
@@ -160,6 +160,86 @@ gating.**
 - **Only `master-agent` and the Captain may modify git.** No commits, adds,
   pushes, resets, rebases, merges, `git rm`, branch creation, force-pushes or PR
   changes. Read-only inspection is open to anyone.
+
+## Release
+
+Publishing is event-driven, never routine. A push happens only when the Captain
+authorizes a release of iGeek, or when a critical bug fix in CrabsTK or ASCIICrabs
+must reach the public repos.
+
+### Pre-flight gate (blocking — before every push)
+
+Publishing is allowlist-driven. An absence of evidence that a path is private
+is not evidence that it is safe to publish.
+
+**Never write a private programme, research or product name into this repo** —
+not in `AGENT_PLAN.md`, a design doc, a comment, a target name, a test name or a
+commit message. Describe the behaviour in its own terms and never by the name of
+the internal project it came from: a name in a public file is the disclosure. The
+authoritative term list is outside the tree at
+`~/.config/igeek-ipsweep/tokens.txt`; never copy it into a repository, an issue
+or a transcript. If a private name is already committed, removing it later does
+not unpublish it — report it to the Captain instead of scrubbing it quietly.
+
+1. **Publish from an allowlist, never a denylist.** The release carries only
+   paths named in `_Spec/PUBLISH_ALLOW.txt` (public design docs, templates, the
+   README and the build wrappers). Anything not named is refused, including a
+   directory added since the last release. A denylist fails the day someone
+   creates a folder nobody thought to add to it — that is how the last leak
+   happened: the ignore file guarded one directory and the private source moved
+   into another.
+2. **Check the refs being pushed, not the working tree.** For every ref in the
+   push: `git ls-tree -r --name-only origin/<branch>` and compare against the
+   allowlist. `git status` and the editor's file list prove nothing — a file
+   deleted in a later commit is still published, and a branch you did not mean
+   to push can still be reachable.
+3. **Sweep history, not HEAD.** Run the IP sweep over every commit and every
+   ref in the push:
+
+   ```
+   python3 Tools/ip_sweep.py --tokens ~/.config/igeek-ipsweep/tokens.txt \
+       --allow ~/.config/igeek-ipsweep/allow.txt <repo> --history
+   ```
+
+   The token and allowlist files live outside the tree
+   (`~/.config/igeek-ipsweep/`) and never enter a repository. Private research
+   content is never published, whatever the reason.
+4. Build and test green: `cmake -S _Seams -B <build-dir> -DCMAKE_BUILD_TYPE=Release`,
+   `cmake --build <build-dir> -j8`, `<build-dir>/iGeek` — see Definition of done.
+5. `_Spec/PUBLISH_CHECKLIST.md` ticked through the build gate.
+6. Captain reviews the diff and authorizes; only `master-agent` or the Captain
+   executes commits, pushes and sync PRs (see Git Protocol).
+7. **Verify from outside.** After the push, clone the public URL to a scratch
+   directory and run the allowlist check against *that* clone. The only tree
+   that matters is the one a stranger can fetch.
+
+### If something private is published anyway
+
+A push is a disclosure, not a mistake you can take back. Assume every clone,
+fork, mirror, archive and API response already has a copy.
+
+1. Record the fact and the date in `_Agent/` — the date matters to counsel, and
+   it is the only part of the incident that cannot be reconstructed later.
+2. Make the repository or branch private, delete forks through the host's fork
+   network, and request removal of cached archives. None of this is a rollback.
+3. Prefer rotation over history rewriting: create a clean repository, push only
+   the allowlisted tree, and archive the old one private. A force-push does not
+   delete objects — unreferenced objects remain fetchable by SHA until the host
+   garbage-collects, so treat a rewritten branch as still published.
+4. Notify counsel before making any patent, licensing or takedown decision. Do
+   not reason about novelty or filing windows from a wiki page, and do not
+   assume a grace period that exists in one jurisdiction exists in another.
+
+
+### Repo sync PRs
+
+Publish iGeek first. Open a CrabsTK or ASCIICrabs sync PR **only** when:
+
+- iGeek is being updated and the release carries changes in the corresponding
+  tree, or
+- a critical bug is fixed in CrabsTK or ASCIICrabs.
+
+Do not open sync PRs on a routine or periodic basis.
 
 ## Definition of done
 

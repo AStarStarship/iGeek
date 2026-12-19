@@ -1,0 +1,1 @@
+{"gym_env_max":8,"frames_total":1378,"admissions":4,"evicted":1,"runs":[{"agent_id":4,"name":"delta","from":600,"state":2,"to":721,"state_to":0},{"agent_id":2,"name":"beta","from":413,"state":2,"to":965,"state_to":0},{"agent_id":1,"name":"alpha","from":0,"state":2,"to":1378,"state_to":2},{"agent_id":3,"name":"gamma","from":138,"state":2,"to":1378,"state_to":2}]}

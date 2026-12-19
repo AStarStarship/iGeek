@@ -7,22 +7,22 @@ _Agent/
 
 # Internal design drafts (never publish)
 Docs/
+_Spec/
 
-# Dev build scripts and notes carrying private local paths (content, not name)
-WebGL/build_*_webgl.sh
-Worlds/BodyWorld/MuJoCo/BodyWorldMj.cpp
-Worlds/Terminal/WebGL/README.md
+# Machine-local build helpers and vendor glue (content carries local paths)
+**/WebGL/build_*.sh
+**/MuJoCo/*.cpp
+**/WebGL/README.md
 
 # Internal handoff notes (never publish)
 *Handoff*.md
 
-# World builder and generated city data live in a separate private repo;
-# never publish them from iGeek.
-CityGeometryManifest.json
+# Generated manifests and data exported from a separate private repo
+*GeometryManifest.json
 Worlds/Car/
 
-# Cross-project private export (never publish)
-Worlds/Bando/Inspector/Cohort/
+# Cross-project private exports (never publish)
+Worlds/*/Inspector/Cohort/
 
 # Local build/run output (machine-local, never publish)
 build_armcheck/
@@ -33,6 +33,11 @@ CMakeFiles/
 Worlds/Bando/Inspector/Traces/
 Worlds/Bando/Inspector/Results/
 Worlds/BodyWorld/Viewer/bodyworld_trace.json
+
+# Machine-local traces and private research-lane artifacts (never publish)
+Worlds/BodyWorld/Traces/
+Worlds/BodyWorld/MuJoCo/Pets/
+Worlds/BodyWorld/Viewer/pets*/
 
 # Build files
 _Seams/build/

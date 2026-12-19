@@ -9,6 +9,9 @@
 #include "../../Worlds/Cards/BlackjackGym.hxx"
 #include "../../Worlds/Cards/BlackjackEnv.hxx"
 #include "01.Core.hxx"
+/* 02..06 were never included, so the whole PPO/policy seam was dead code: the
+   training path had no suite coverage and a red PPO check could not be seen. */
+#include "05.PPO.hxx"
 #include "07.Release.hxx"
 namespace CardsWorldTest {
 using namespace ::_;
