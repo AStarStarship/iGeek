@@ -29,6 +29,17 @@ void EnvironmentManifestInit(EnvironmentManifest* m) {
   m->environment_count_max = 0;
   m->seam_number = ISC(0);
   m->manifest_version = ISC(1);
+  /* Manifest v2 typed-space defaults (v1 semantics). */
+  m->action_space_kind = ManifestActionDiscrete;
+  m->action_dim = ISC(0);
+  for (ISN i = 0; i < ISN(ManifestActionDimMax); ++i) {
+    m->action_nvec[i] = ISC(0);
+    m->action_low[i] = FPC(0.0f);
+    m->action_high[i] = FPC(0.0f);
+  }
+  m->observation_dtype = ManifestObsFPC;
+  m->agents_per_env = ISC(1);
+  m->world_state_bytes = ISC(0);
 }
 
 /* Non-template helpers: see EnvironmentManifest.h for the inlined templates. */
@@ -49,6 +60,30 @@ BOL EnvironmentManifestValidate(const EnvironmentManifest* m) {
   if (m->action_count <= 0) return false;
   if (m->max_episode_steps <= 0) return false;
   if (m->environment_count_max <= 0) return false;
+  /* Manifest v2 (Draft 7 §3): typed action/observation spaces. A v1
+     manifest leaves the v2 fields at their defaults and is not checked
+     beyond the v1 contract above. */
+  if (m->manifest_version >= 2) {
+    if (m->action_space_kind != ManifestActionDiscrete &&
+        m->action_space_kind != ManifestActionMultiDiscrete &&
+        m->action_space_kind != ManifestActionContinuousBox)
+      return false;
+    if (m->observation_dtype != ManifestObsFPC &&
+        m->observation_dtype != ManifestObsIUA)
+      return false;
+    if (m->agents_per_env < 1) return false;
+    if (m->world_state_bytes < 0) return false;
+    if (m->action_dim < 0 || m->action_dim > ManifestActionDimMax) return false;
+    if (m->action_space_kind == ManifestActionMultiDiscrete) {
+      if (m->action_dim < 1) return false;
+      for (ISC d = 0; d < m->action_dim; ++d)
+        if (m->action_nvec[d] < 1) return false;
+    } else if (m->action_space_kind == ManifestActionContinuousBox) {
+      if (m->action_dim < 1) return false;
+      for (ISC d = 0; d < m->action_dim; ++d)
+        if (m->action_low[d] > m->action_high[d]) return false;
+    }
+  }
   return true;
 }
 
@@ -209,6 +244,15 @@ BOL EnvironmentManifestToDic(const EnvironmentManifest* m, ManifestDic* dic) {
   ok = ok && ManifestSetString(dic, "world_name", m->world_name);
   ok = ok && ManifestSetInt(dic, "seam_number", m->seam_number);
   ok = ok && ManifestSetInt(dic, "manifest_version", m->manifest_version);
+  /* Manifest v2 typed-space scalars (Draft 7 §3). The per-dimension arrays
+     (action_nvec / low / high) stay POD-side for now; the JSON carries the
+     space kind, dimension and per-env geometry a consumer needs to shape its
+     policy head and slab view. */
+  ok = ok && ManifestSetInt(dic, "action_space_kind", m->action_space_kind);
+  ok = ok && ManifestSetInt(dic, "action_dim", m->action_dim);
+  ok = ok && ManifestSetInt(dic, "observation_dtype", m->observation_dtype);
+  ok = ok && ManifestSetInt(dic, "agents_per_env", m->agents_per_env);
+  ok = ok && ManifestSetInt(dic, "world_state_bytes", m->world_state_bytes);
   return ok;
 }
 
@@ -250,6 +294,13 @@ BOL ManifestDicToEnvironmentManifest(const ManifestDic* dic, EnvironmentManifest
   m->seam_number = n;
   ok = ok && ManifestGetInt(dic, "manifest_version", &n);
   m->manifest_version = n;
+  /* Manifest v2 scalars are OPTIONAL on read: a v1 dic without them keeps
+     the EnvironmentManifestInit defaults, so old dics still round-trip. */
+  if (ManifestGetInt(dic, "action_space_kind", &n)) m->action_space_kind = n;
+  if (ManifestGetInt(dic, "action_dim", &n)) m->action_dim = n;
+  if (ManifestGetInt(dic, "observation_dtype", &n)) m->observation_dtype = n;
+  if (ManifestGetInt(dic, "agents_per_env", &n)) m->agents_per_env = n;
+  if (ManifestGetInt(dic, "world_state_bytes", &n)) m->world_state_bytes = n;
   return ok;
 }
 

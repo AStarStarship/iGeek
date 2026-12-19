@@ -9,6 +9,10 @@ namespace CardsWorldTest {
 using namespace ::_;
 using namespace iGeek; 
 
+/* Defined in 05.PPO.hxx; declared here so Core() can run the training-path
+   checks. The PPO seam was never included, so nothing exercised this path. */
+inline const CHA* PpoTest(const CHA* args);
+
 // Fail counter so the unit can make the process exit non-zero on a bad
 // assertion. The ASCIICrabs A_ASSERT/A_AVOW macros print-and-continue (they do
 // not set the exit code), so we wrap them: on a failed condition we bump the
@@ -206,6 +210,12 @@ inline const CHA* Core(const CHA* args) {
   if (CWFails() != 0) {
     _DROut("\n" << CWFails() << " Core assertion(s) FAILED\n");
     return "cards_world_core_test_failure";
+  }
+  /* Training path: PPO on a 1-step toy task plus the golden GAE/clip fixtures. */
+  {
+    _DROut("Testing PPO training path (toy task + golden endings)\n");
+    const CHA* train = PpoTest(_NilP);
+    if (train != _NilP) return train;
   }
   return _NilP;
 }

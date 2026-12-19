@@ -210,7 +210,7 @@ ISC TermStep(Crabs* crabs, const CHA* command, CHA* out, ISC out_len) {
   for (ISC r = 0; r < TermScreenRows && n < out_len - 1; ++r) {
     for (ISC c = 0; c < TermScreenCols && n < out_len - 1; ++c)
       out[n++] = s->screen[r * TermScreenCols + c];
-    out[n++] = '\n';
+    if (n < out_len - 1) out[n++] = '\n';
   }
   out[n] = 0;
   return n;

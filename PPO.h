@@ -24,7 +24,44 @@ struct PPOStats {
   FPC entropy_;
   FPC approx_kl_;
   FPC explained_var_;
+  FPC clip_fraction_;  //< Fraction of rows whose ratio left [1-eps, 1+eps].
 };
+
+/* One-step return target and raw advantage for a single transition.
+Ending semantics: a terminated transition never bootstraps; a truncated
+transition bootstraps from the value of the final observation; an ordinary
+rollout boundary bootstraps from the next state's value. Keeping the three
+cases separate is what stops a time limit from being scored as a death. */
+inline void PpoGaeOneStep(FPC reward, FPC value_t, FPC value_next,
+                          FPC value_final, BOL terminated, BOL truncated,
+                          FPC gamma, FPC* advantage, FPC* target) {
+  FPC bootstrap = 0.0f;
+  if (!terminated) bootstrap = truncated ? value_final : value_next;
+  const FPC adv = reward + gamma * bootstrap - value_t;
+  if (advantage) *advantage = adv;
+  if (target) *target = adv + value_t;
+}
+
+/* Probability ratio of the taken action, new policy over behaviour policy. */
+inline FPC PpoRatio(FPC new_logp, FPC old_logp) {
+  return FPC(exp(new_logp - old_logp));
+}
+
+/* Clipped surrogate for one row: min(ratio*A, clip(ratio,1-eps,1+eps)*A). */
+inline FPC PpoClippedSurrogate(FPC ratio, FPC advantage, FPC clip_eps) {
+  const FPC lo = 1.0f - clip_eps, hi = 1.0f + clip_eps;
+  const FPC clipped = ratio < lo ? lo : (ratio > hi ? hi : ratio);
+  const FPC raw = ratio * advantage, lim = clipped * advantage;
+  return raw < lim ? raw : lim;
+}
+
+/* Gradient gate for the clipped surrogate: 1 while the unclipped branch wins,
+0 once the clip removed the incentive. */
+inline FPC PpoClipGate(FPC ratio, FPC advantage, FPC clip_eps) {
+  const FPC lo = 1.0f - clip_eps, hi = 1.0f + clip_eps;
+  if (advantage >= 0.0f) return ratio <= hi ? 1.0f : 0.0f;
+  return ratio >= lo ? 1.0f : 0.0f;
+}
 
 class PPO {
  public:
@@ -50,6 +87,27 @@ class PPO {
   void SetEntropyCoef(FPC c);
   void SetValueCoef(FPC c);
 
+  /* Approximate-KL early stop: after each UpdatePolicy epoch, stop the epoch
+     loop once approx_kl exceeds kl_target. kl_target <= 0 disables early stop. */
+  void SetKlTarget(FPC k);
+
+  /* Global gradient-norm clipping: before the weight step, rescale the combined
+     L2 norm of grad_logits/grad_value down to max_grad_norm when it exceeds it.
+     0 (default) disables clipping. */
+  void SetMaxGradNorm(FPC g);
+
+  /* Number of UpdatePolicy epochs the last TrainStep actually ran (after any
+     early stop). Exposed so seams can assert the early-stop fired. */
+  ISC LastEpochsRun() const { return last_epochs_run_; }
+
+  /* Corrected training path: transition-local ending flags, horizon bootstrap
+     from V(s_T), value targets kept on the raw return scale, fresh forwards and
+     the clipped ratio. Off by default so the legacy numerics stay reproducible
+     for already-recorded runs; the golden fixtures in PpoGaeOneStep and
+     PpoClippedSurrogate pin the corrected behaviour. */
+  void SetCorrectedTraining(BOL on);
+  BOL CorrectedTraining() { return corrected_; }
+
  private:
 
   /* Collect one rollout into the buffer. */
@@ -74,8 +132,10 @@ class PPO {
   FPC* logp_;             //< [H*B]
   FPC* rewards_;          //< [H*B]
   FPC* terminals_;        //< [H*B]
-  FPC* advantages_;       //< [H*B]
-  FPC* returns_;          //< [H*B]
+  FPC* advantages_;       //< [H*B] normalized advantage (policy gradient only)
+  FPC* returns_;          //< [H*B] target return from RAW advantage + V(s_t)
+  FPC* truncated_;        //< [H*B] time-limit flag (bootstraps, does not cut value)
+  TensorFPC last_values_; //< [B] V(s_T) for the state after the last step
 
   // Hyperparameters.
   FPC gamma_;
@@ -84,6 +144,10 @@ class PPO {
   FPC vf_clip_eps_;
   FPC ent_coef_;
   FPC vf_coef_;
+  FPC kl_target_;       //< approx-KL early-stop threshold (<= 0 disables).
+  FPC max_grad_norm_;   //< global grad-norm clip (0 disables).
+  BOL corrected_;  //< corrected GAE/ratio path (off = legacy numerics)
+  ISC last_epochs_run_;  //< UpdatePolicy epochs the last TrainStep ran.
 };
 
 }        //< namespace iGeek

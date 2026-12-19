@@ -21,8 +21,8 @@ struct GymSlabLayout {
   ISX observation_offset;    // env_count * observation_count * sizeof(FPC)
   ISX action_offset;         // env_count * action_count * sizeof(ISC)
   ISX reward_offset;         // env_count * sizeof(FPC)
-  ISX terminated_offset;     // env_count * sizeof(BOL)
-  ISX truncated_offset;      // env_count * sizeof(BOL)
+  ISX terminated_offset;     // env_count * sizeof(IUA)  (1 byte per env)
+  ISX truncated_offset;      // env_count * sizeof(IUA)  (1 byte per env)
   ISX action_mask_offset;    // env_count * action_count * sizeof(FPC)
   ISX final_obs_offset;      // env_count * observation_count * sizeof(FPC)
   ISX rng_offset;            // env_count * sizeof(ISX)   (per-env PRNG state)
@@ -32,6 +32,14 @@ struct GymSlabLayout {
   ISC total_agents;          // env_count * agents_per_env
   ISX total_bytes;           // 64-byte aligned total
 };
+
+/* The terminated/truncated regions are one byte per environment: 64 envs make
+   exactly one cache line, which is what makes the 64-env StepBatch chunking
+   false-share free. These asserts fail the build if a typedef drifts. */
+static_assert(sizeof(IUA) == 1, "slab flags are IUA: one byte per env");
+static_assert(sizeof(BOL) == 1,
+              "BOL must stay one byte, or the terminated/truncated regions "
+              "stop matching the IUA-sized layout");
 
 /* Rounds a byte count up to the next 64-byte (cache-line) multiple. */
 constexpr inline ISX GymSlabAlign64(ISX bytes) {
@@ -52,8 +60,13 @@ static_assert(GymSlabAlign64(65) == 128, "GymSlabAlign64(65)");
 inline GymSlabLayout GymSlabLayoutCompute(const EnvironmentManifest& m,
                                           ISC env_count) {
   GymSlabLayout L;
-  const ISC agents = 1;            // agents_per_env (v2 field; v1 == 1)
-  const ISX world_state_bytes = 0; // world_state_bytes (v2 field; v1 == 0)
+  /* Manifest-driven (Draft 7 §1.1/§3): a v1 manifest has agents_per_env == 1
+     and world_state_bytes == 0, so the layout is identical to before; a v2
+     manifest drives both regions from its own fields. */
+  const ISC agents = m.agents_per_env > 0 ? m.agents_per_env : 1;
+  const ISX world_state_bytes = m.world_state_bytes > 0
+                                    ? ISX(m.world_state_bytes)
+                                    : ISX(0);
   const ISC obs = m.observation_count > 0 ? m.observation_count : 0;
   const ISC act = m.action_count > 0 ? m.action_count : 0;
   if (env_count < 0) env_count = 0;
@@ -69,9 +82,9 @@ inline GymSlabLayout GymSlabLayoutCompute(const EnvironmentManifest& m,
   L.terminated_offset = GymSlabAlign64(L.reward_offset +
       ISX(env_count) * ISX(sizeof(FPC)));
   L.truncated_offset = GymSlabAlign64(L.terminated_offset +
-      ISX(env_count) * ISX(sizeof(BOL)));
+      ISX(env_count) * ISX(sizeof(IUA)));
   L.action_mask_offset = GymSlabAlign64(L.truncated_offset +
-      ISX(env_count) * ISX(sizeof(BOL)));
+      ISX(env_count) * ISX(sizeof(IUA)));
   L.final_obs_offset = GymSlabAlign64(L.action_mask_offset +
       ISX(env_count) * ISX(act) * ISX(sizeof(FPC)));
   L.rng_offset = GymSlabAlign64(L.final_obs_offset +

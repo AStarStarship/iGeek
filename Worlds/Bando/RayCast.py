@@ -15,7 +15,7 @@ Every primitive carries a `material_id` (semantic class) so a hit reports what
 it struck -- gates, buildings, trees, ground -- for the policy's channels.
 
 Tensorized in PyTorch: identical numerics on CPU (p720-2 unit tests) and CUDA
-(astar-rtx 5070 Ti dataset generation).
+(RTX 5070 Ti dataset generation).
 """
 import math
 

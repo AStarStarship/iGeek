@@ -147,6 +147,72 @@ inline const CHA* RolloutCompare(const CHA* args) {
                                 "missing_b") == 0,
           "class text missing_b");
 
+  /* Case 8: exact McNemar on paired binary outcomes. A pair that agrees
+     carries no information; only the discordant pairs enter the test. */
+  {
+    IUA a10[20] = {}, b10[20] = {};
+    for (IUD i = IUD(0); i < IUD(10); ++i) a10[i] = IUA(1);   /* 10 discordant */
+    McNemarResult m1 = McNemarExact(a10, b10, IUD(20));
+    RCCheck(m1.a_only == IUD(10), "mcnemar: a_only=10");
+    RCCheck(m1.b_only == IUD(0), "mcnemar: b_only=0");
+    RCCheck(m1.discordant == IUD(10), "mcnemar: discordant=10");
+    /* 2 * (1/2)^10 = 1/512 = 0.001953125 exactly. */
+    RCCheck(m1.p_value == FPD(0.001953125), "mcnemar: p=1/512");
+    RCCheck(!m1.low_power, "mcnemar: 10 discordant is not low power");
+
+    IUA a2[8] = {}, b2[8] = {};   /* 1 vs 1 -> p clamped to 1 */
+    a2[0] = IUA(1);
+    b2[1] = IUA(1);
+    McNemarResult m2 = McNemarExact(a2, b2, IUD(8));
+    RCCheck(m2.discordant == IUD(2), "mcnemar: 1v1 discordant=2");
+    RCCheck(m2.p_value == FPD(1), "mcnemar: 1v1 p clamped to 1");
+    RCCheck(m2.low_power, "mcnemar: 2 discordant is low power");
+
+    IUA same[4] = {1, 1, 0, 0};
+    McNemarResult m3 = McNemarExact(same, same, IUD(4));
+    RCCheck(m3.discordant == IUD(0) && m3.p_value == FPD(1),
+            "mcnemar: identical pairs p=1");
+    RCCheck(m3.both_true == IUD(2) && m3.both_false == IUD(2),
+            "mcnemar: agreement counted");
+    McNemarResult m4 = McNemarExact(_NilP, b10, IUD(20));
+    RCCheck(m4.p_value == FPD(1) && m4.low_power, "mcnemar: nil is empty");
+  }
+
+  /* Case 9: paired bootstrap CI is deterministic and reports low power when
+     every paired difference is identical. */
+  {
+    FPD a[100], b[100];
+    for (IUD i = IUD(0); i < IUD(100); ++i) { a[i] = FPD(1); b[i] = FPD(0.9); }
+    PairedDelta d1 = PairedBootstrap(a, b, IUD(100), IUD(1000), IUD(7));
+    PairedDelta d2 = PairedBootstrap(a, b, IUD(100), IUD(1000), IUD(7));
+    RCCheck(d1.mean > FPD(0.0999) && d1.mean < FPD(0.1001),
+            "bootstrap: mean delta=0.1");
+    RCCheck(d1.ci_low == d2.ci_low && d1.ci_high == d2.ci_high,
+            "bootstrap: same seed, same CI");
+    RCCheck(d1.low_power, "bootstrap: identical deltas are low power");
+
+    /* Variable deltas: the interval must bracket the mean and stay ordered. */
+    for (IUD i = IUD(0); i < IUD(100); ++i)
+      a[i] = FPD(1) + FPD(ISC(i % 7)) * FPD(0.01);
+    PairedDelta d3 = PairedBootstrap(a, b, IUD(100), IUD(1000), IUD(11));
+    RCCheck(d3.ci_low <= d3.mean && d3.mean <= d3.ci_high,
+            "bootstrap: CI brackets the mean");
+    RCCheck(d3.ci_low < d3.ci_high, "bootstrap: CI has width");
+    RCCheck(!d3.low_power, "bootstrap: 100 pairs is not low power");
+    PairedDelta d4 = PairedBootstrap(_NilP, b, IUD(100), IUD(1000), IUD(1));
+    RCCheck(d4.n == IUD(100) && d4.resamples == IUD(0),
+            "bootstrap: nil input draws nothing");
+  }
+
+  /* Case 10: one policy seed backing 500 episodes is pseudo-replication. */
+  {
+    PairedDesign single = PairedDesignCheck(IUD(500), IUD(1));
+    RCCheck(single.pseudo_replication && single.paired_units == IUD(500),
+            "design: 500 episodes from 1 seed is pseudo-replication");
+    PairedDesign multi = PairedDesignCheck(IUD(500), IUD(5));
+    RCCheck(!multi.pseudo_replication, "design: 5 seeds is not");
+  }
+
   ::_::RefOut() << "rc_pass=" << rc_pass << " rc_fail=" << rc_fail << '\n';
   return rc_fail ? "GYM_ROLLOUT_COMPARE_FAIL: " : _NilP;
 }

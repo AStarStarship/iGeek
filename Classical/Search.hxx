@@ -324,9 +324,12 @@ ISC SearchBFS(Problem* problem, IUC* path, ISC path_cap) {
   BOL done = false;
   while (head < tail && !done) {
     ISC n = queue[head++];
-    const IUC* ns = pool.States() + IUD(n) * IUD(sw);
+    IUC* ns = pool.States() + IUD(n) * IUD(sw);
     ISC act_count = problem->Actions(ns, sw, acts.Begin(), kSearchBranch);
     for (ISC k = 0; k < act_count && !done; ++k) {
+      // SearchPoolAdd may have grown the pool (free + realloc) on a
+      // previous iteration, so re-derive the node pointer before each read.
+      ns = pool.States() + IUD(n) * IUD(sw);
       problem->Result(ns, sw, acts[k], succ);
       IUD hs = StateHashNC(succ, sw);
       FPC cost = SearchStepCostNC(problem, &pool, sw, n, acts[k]);
@@ -458,7 +461,7 @@ ISC SearchUCS(Problem* problem, IUC* path, ISC path_cap) {
   BOL done = false;
   while (hn > 0 && !done) {
     ISC n = SearchHeapPop(heap, &hn, &pool);
-    const IUC* ns = pool.States() + IUD(n) * IUD(sw);
+    IUC* ns = pool.States() + IUD(n) * IUD(sw);
     if (problem->GoalTest(ns, sw)) {
       result = SearchPoolPath(&pool, n, path, path_cap);
       done = true;
@@ -466,6 +469,9 @@ ISC SearchUCS(Problem* problem, IUC* path, ISC path_cap) {
     }
     ISC act_count = problem->Actions(ns, sw, acts.Begin(), kSearchBranch);
     for (ISC k = 0; k < act_count && !done; ++k) {
+      // SearchPoolAdd may have grown the pool (free + realloc) on a
+      // previous iteration, so re-derive the node pointer before each read.
+      ns = pool.States() + IUD(n) * IUD(sw);
       problem->Result(ns, sw, acts[k], succ);
       IUD hs = StateHashNC(succ, sw);
       FPC cost = SearchStepCostNC(problem, &pool, sw, n, acts[k]);

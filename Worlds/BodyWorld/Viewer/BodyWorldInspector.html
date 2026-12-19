@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iGeek — BodyWorld Inspector</title>
+<style>
+  :root { --bg:#0b0f14; --panel:#11161d; --panel2:#161d26; --line:#26303d;
+          --txt:#dbe4ee; --dim:#7d8b9c; --acc:#4fc3f7; --good:#3fb950; --bad:#ff7b72; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--txt);
+    font:13px/1.5 ui-monospace,'SFMono-Regular',Consolas,monospace; }
+  #wrap { max-width:1240px; margin:0 auto; padding:20px 22px 60px; }
+  #head { display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--line);
+    padding-bottom:12px; margin-bottom:18px; }
+  #head h1 { font-size:17px; margin:0; color:var(--acc); letter-spacing:.5px; }
+  #head h1 small { color:var(--dim); font-weight:normal; font-size:12px; margin-left:10px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:14px 16px; margin-bottom:16px; }
+  h2 { font-size:12px; color:var(--acc); margin:0 0 10px; text-transform:uppercase;
+    letter-spacing:1.2px; }
+  h2 .cnt { color:var(--dim); text-transform:none; letter-spacing:0; margin-left:8px; }
+  p.note { color:var(--dim); font-size:11px; margin:6px 0 0; }
+  .ftab { background:var(--panel2); border:1px solid var(--line); color:var(--dim);
+    padding:6px 13px; border-radius:6px; cursor:pointer; font:inherit; font-size:12px; }
+  .ftab:hover { color:var(--txt); border-color:#3a4a5a; }
+  .ftab.active { color:var(--acc); border-color:var(--acc); background:#15242f; }
+  .fbtn { background:rgba(20,26,34,.88); border:1px solid var(--line); color:var(--txt);
+    padding:6px 13px; border-radius:6px; cursor:pointer; font:inherit; font-size:12px; }
+  .fbtn:hover { border-color:#3a4a5a; }
+  .fbtn.small { padding:4px 9px; font-size:11px; color:var(--dim); }
+  .fbtn.small.on { color:var(--acc); border-color:var(--acc); }
+  .sep { color:var(--dim); font-size:11px; }
+  #igeekHud .hud-title { font-weight:600; font-size:14px; }
+  #igeekHud .hud-line { margin-top:2px; }
+  #igeekHud .hud-meta { color:var(--dim); font-size:11px; }
+  #igeekHud .hud-score b { color:var(--acc); }
+  .score-bar { width:160px; height:7px; background:#26303d; border-radius:4px; overflow:hidden; margin:4px 0 3px; border:1px solid var(--line); }
+  .score-fill { height:100%; background:var(--acc); transition:width .3s; }
+  .badge { display:inline-block; padding:0 7px; border-radius:4px; background:#15242f;
+    border:1px solid var(--line); font-size:10px; margin-right:6px; color:var(--dim); }
+  .badge.ok { color:var(--good); border-color:var(--good); }
+  .badge.fell { color:var(--bad); border-color:var(--bad); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="head">
+    <h1>BodyWorld Inspector<small>.igkb articulated-body trace replay — GPU rasterized, zero FK</small></h1>
+  </div>
+
+  <section id="igeekSec">
+    <h2>C++ WebGL2 replay <span class="cnt">MuJoCo rollouts, replay-only — no simulation, no energy model</span></h2>
+    <div id="igeekTabs" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+      <div id="puzzleTabs" style="display:flex;gap:6px;"></div>
+      <span class="sep">&rarr;</span>
+      <div id="attemptTabs" style="display:flex;gap:6px;"></div>
+      <button class="fbtn small" id="igReload" style="margin-left:auto;">&#8635; reload traces</button>
+    </div>
+    <div id="igeekStage" style="position:relative;height:620px;border-radius:8px;overflow:hidden;background:#0a0e14;border:1px solid var(--line);">
+      <canvas id="igeekCanvas" style="display:block;width:100%;height:100%;"></canvas>
+      <div id="igeekHud" style="position:absolute;left:14px;top:14px;font-size:12px;color:var(--txt);text-shadow:0 1px 3px #000;pointer-events:none;"></div>
+      <div id="igeekCtrl" style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button class="fbtn" id="igPlay">pause</button>
+        <button class="fbtn" id="igPrev">step &#9664;</button>
+        <button class="fbtn" id="igNext">step &#9654;</button>
+        <input type="range" id="igScrub" min="0" max="100" value="0" style="flex:1;min-width:140px;">
+        <span class="sep">speed</span>
+        <select id="igSpeed" class="fbtn"><option value="0.1">0.1&times;</option><option value="0.25">0.25&times;</option><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option></select>
+        <span class="sep">view</span>
+        <button class="fbtn small on" id="igViewVista">vista</button>
+        <button class="fbtn small" id="igViewFront">front</button>
+        <button class="fbtn small" id="igViewTop">top</button>
+        <button class="fbtn small" id="igViewSide">side</button>
+      </div>
+      <div id="igeekLoading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px;">initializing WebGL2&hellip;</div>
+    </div>
+    <p class="note">drag = orbit &middot; wheel = zoom &middot; Space = play/pause &middot; [ / ] = step &middot; C++ WebGL2 (.igkb) &mdash; GPU rasterized in C++/emscripten, zero Three.js / zero forward kinematics. Verifier scores are read from the trace sidecar; the energy model that produced them is not shipped in iGeek.</p>
+  </section>
+</div>
+
+<script type="module">
+import initIgeek from '/static/igeek_body_webgl.js';
+(function(){
+  var mod = null;
+  var VIEWS = {
+    vista: {yaw:-0.6,  pitch:1.0},
+    front: {yaw: 0.0,  pitch:0.35},
+    top:   {yaw: 0.0,  pitch:1.45},
+    side:  {yaw:-1.57, pitch:0.4}
+  };
+  var PUZZLE_LABEL = { button_seq:'Button Sequence', box_to_pad:'Box to Pad', plate_gate:'Pressure Plate' };
+  var ATTEMPT_LABEL = { zero:'Zero', early:'Early', mid:'Mid', best:'Best' };
+  var st = { playing:true, frame:0, numFrames:0, numGeoms:0, dt:0, speed:1, fps:30, acc:0,
+             yaw:VIEWS.vista.yaw, pitch:VIEWS.vista.pitch, dist:4, tx:0, ty:0, tz:0.5,
+             cur:null, meta:null, puzzle:null };
+  var canvas = document.getElementById('igeekCanvas');
+  var loading = document.getElementById('igeekLoading');
+  var hud = document.getElementById('igeekHud');
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function setCam(){ if(mod) mod._igb_set_camera(st.yaw, st.pitch, st.dist, st.tx, st.ty, st.tz); }
+  function readCam(){
+    if(!mod) return;
+    var ptr = mod._malloc(24);
+    mod._igb_get_camera(ptr);
+    var c = new Float32Array(mod.HEAPU8.buffer, ptr, 6);
+    st.yaw=c[0]; st.pitch=c[1]; st.dist=c[2]; st.tx=c[3]; st.ty=c[4]; st.tz=c[5];
+    mod._free(ptr);
+  }
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if(!w || !h) return;
+    if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; if(mod) mod._igb_resize(w, h); }
+  }
+  function loadTrace(t){
+    st.cur = t.name; st.meta = t;
+    loading.style.display = 'flex'; loading.textContent = 'loading ' + t.name + '.igkb …';
+    var url = '/api/bodyWorldInspector/trace/' + t.name + '?v=' + (t.mtime || 0);
+    fetch(url).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer();
+    }).then(function(ab){
+      var bytes = new Uint8Array(ab);
+      var dv = new DataView(ab);
+      st.numFrames = dv.getUint32(12, true);
+      st.numGeoms = dv.getUint32(16, true);
+      st.dt = dv.getFloat32(32, true);
+      st.fps = Math.min(60, Math.max(5, Math.round(1 / st.dt)));
+      var ptr = mod._malloc(bytes.length);
+      mod.HEAPU8.set(bytes, ptr);
+      var ok = mod._igb_load(ptr, bytes.length);
+      mod._free(ptr);
+      if(!ok){ loading.textContent = 'parse error: bad magic / truncated ' + t.name; return; }
+      readCam();
+      st.frame = 0; st.acc = 0;
+      var scr = document.getElementById('igScrub');
+      scr.max = Math.max(st.numFrames - 1, 0); scr.value = 0;
+      loading.style.display = 'none';
+    }).catch(function(e){ loading.textContent = 'failed to load ' + t.name + ': ' + e.message; });
+  }
+  function puzzleLabel(p){ return PUZZLE_LABEL[p] || p; }
+  function attemptLabel(a){ return ATTEMPT_LABEL[a] || a; }
+  function buildAttempts(traces){
+    var atabs = document.getElementById('attemptTabs');
+    atabs.innerHTML = '';
+    if(!traces.length){ atabs.textContent = 'no attempts'; return; }
+    // default to 'best' (highest-scored) — a solved run, never the alphabetically first failing one
+    var defIdx = 0, bestScore = -1;
+    traces.forEach(function(t, i){ if(t.verifier_score >= bestScore){ bestScore = t.verifier_score; defIdx = i; } });
+    traces.forEach(function(t, i){
+      var b = document.createElement('button');
+      b.className = 'ftab' + (i===defIdx ? ' active' : '');
+      b.textContent = attemptLabel(t.attempt) + (t.attempt ? '' : ' (' + t.name + ')');
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(atabs.children, function(c){ c.classList.remove('active'); });
+        b.classList.add('active'); loadTrace(t);
+      });
+      atabs.appendChild(b);
+    });
+    loadTrace(traces[defIdx]);
+  }
+  function buildTabs(list){
+    var puzzles = [], byPuzzle = {}, best = {};
+    list.forEach(function(t){
+      var p = t.puzzle || 'other';
+      if(!byPuzzle[p]){ byPuzzle[p] = []; puzzles.push(p); best[p] = -1; }
+      byPuzzle[p].push(t);
+      var s = (t.verifier_score === undefined || t.verifier_score === null) ? -1 : t.verifier_score;
+      if(s > best[p]) best[p] = s;
+    });
+    // solved puzzles first: default to a run that actually scored, not the
+    // alphabetically-first (failing) puzzle
+    puzzles.sort(function(a, b){ return best[b] - best[a]; });
+    var ptabs = document.getElementById('puzzleTabs');
+    ptabs.innerHTML = '';
+    puzzles.forEach(function(p, pi){
+      var b = document.createElement('button');
+      b.className = 'ftab' + (pi===0 ? ' active' : '');
+      b.textContent = puzzleLabel(p);
+      b.addEventListener('click', function(){
+        Array.prototype.forEach.call(ptabs.children, function(c){ c.classList.remove('active'); });
+        b.classList.add('active'); st.puzzle = p; buildAttempts(byPuzzle[p]);
+      });
+      ptabs.appendChild(b);
+    });
+    st.puzzle = puzzles[0];
+    buildAttempts(byPuzzle[puzzles[0]]);
+  }
+  function reloadTraces(){
+    loading.style.display = 'flex'; loading.textContent = 'reloading trace index …';
+    fetch('/api/bodyWorldInspector/traces').then(function(r){ return r.json(); })
+      .then(function(d){
+        var list = d.traces || [];
+        if(!list.length){ loading.textContent = 'no .igkb traces'; return; }
+        buildTabs(list);
+      })
+      .catch(function(){ loading.textContent = 'failed to fetch trace index'; });
+  }
+  function viewPreset(name){
+    var v = VIEWS[name];
+    readCam();
+    st.yaw = v.yaw; st.pitch = v.pitch;
+    setCam();
+    var ids = ['igViewVista','igViewFront','igViewTop','igViewSide'];
+    ids.forEach(function(id){ var b = document.getElementById(id); if(b) b.classList.toggle('on', id === ('igView' + name[0].toUpperCase() + name.slice(1))); });
+  }
+  function hudHTML(){
+    var m = st.meta || {};
+    var h = '<div class="hud-title">' + esc(st.cur || '') + '</div>';
+    h += '<div class="hud-line">frame ' + st.frame + ' / ' + (st.numFrames - 1) + ' &middot; ' + fpsV + ' fps &middot; ' + st.numGeoms + ' geoms &middot; dt ' + st.dt.toFixed(4) + ' s</div>';
+    if(m.verifier_score !== undefined && m.verifier_score !== null){
+      var pct = Math.max(0, Math.min(100, Math.round(m.verifier_score * 100)));
+      h += '<div class="hud-line hud-meta">' + esc(m.generated_at || '') + ' &middot; ' + (m.sim_seconds || 0) + ' s &middot; iter ' + (m.optimizer_iters || 0) + '</div>';
+      h += '<div class="hud-line hud-score">Verifier <b>' + m.verifier_score.toFixed(2) + ' / 1.00</b></div>';
+      h += '<div class="score-bar"><div class="score-fill" style="width:' + pct + '%"></div></div>';
+      h += '<div class="hud-line">';
+      if(m.subgoals_total !== undefined && m.subgoals_total !== null){
+        var ok = (m.subgoals_passed === m.subgoals_total) ? ' ok' : '';
+        h += '<span class="badge' + ok + '">' + m.subgoals_passed + '/' + m.subgoals_total + ' subgoals</span>';
+      }
+      if(m.fell) h += '<span class="badge fell">fell</span>';
+      h += '</div>';
+    }
+    return h;
+  }
+  var fpsN = 0, fpsT = performance.now(), fpsV = 0;
+  function tick(now){
+    requestAnimationFrame(tick);
+    if(!mod || !st.numFrames) return;
+    var dt = (now - (tick.prev || now)) / 1000; tick.prev = now;
+    if(st.playing){
+      st.acc += dt * st.speed * st.fps;
+      var adv = Math.floor(st.acc);
+      if(adv > 0){ st.frame += adv; st.acc -= adv; }
+      if(st.frame >= st.numFrames) st.frame = 0;
+    }
+    mod._igb_render_frame(st.frame);
+    document.getElementById('igScrub').value = st.frame;
+    fpsN++;
+    if(now - fpsT >= 1000){ fpsV = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; }
+    hud.innerHTML = hudHTML();
+  }
+  function bind(){
+    document.getElementById('igPlay').addEventListener('click', function(){ st.playing = !st.playing; this.textContent = st.playing ? 'pause' : 'play'; });
+    document.getElementById('igPrev').addEventListener('click', function(){ st.frame = Math.max(0, st.frame - 1); st.acc = 0; });
+    document.getElementById('igNext').addEventListener('click', function(){ st.frame = Math.min(st.numFrames - 1, st.frame + 1); st.acc = 0; });
+    document.getElementById('igScrub').addEventListener('input', function(){ st.frame = parseInt(this.value, 10) || 0; st.acc = 0; });
+    document.getElementById('igSpeed').addEventListener('change', function(){ st.speed = parseFloat(this.value); });
+    document.getElementById('igReload').addEventListener('click', reloadTraces);
+    document.getElementById('igViewVista').addEventListener('click', function(){ viewPreset('vista'); });
+    document.getElementById('igViewFront').addEventListener('click', function(){ viewPreset('front'); });
+    document.getElementById('igViewTop').addEventListener('click', function(){ viewPreset('top'); });
+    document.getElementById('igViewSide').addEventListener('click', function(){ viewPreset('side'); });
+    window.addEventListener('keydown', function(e){
+      if(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if(e.code === 'Space'){ e.preventDefault(); st.playing = !st.playing; document.getElementById('igPlay').textContent = st.playing ? 'pause' : 'play'; }
+      else if(e.key === '['){ st.frame = Math.max(0, st.frame - 1); st.acc = 0; }
+      else if(e.key === ']'){ st.frame = Math.min(st.numFrames - 1, st.frame + 1); st.acc = 0; }
+    });
+    var dragging = false, lx = 0, ly = 0;
+    canvas.addEventListener('mousedown', function(e){ dragging = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('mousemove', function(e){
+      if(!dragging) return;
+      st.yaw -= (e.clientX - lx) * 0.005; st.pitch += (e.clientY - ly) * 0.005;
+      if(st.pitch > 1.45) st.pitch = 1.45; if(st.pitch < 0.05) st.pitch = 0.05;
+      lx = e.clientX; ly = e.clientY; setCam();
+    });
+    window.addEventListener('mouseup', function(){ dragging = false; });
+    canvas.addEventListener('wheel', function(e){ e.preventDefault(); st.dist *= (e.deltaY > 0 ? 1.1 : 0.9); st.dist = Math.max(0.2, Math.min(100, st.dist)); setCam(); }, {passive:false});
+    window.addEventListener('resize', resize);
+  }
+  loading.style.display = 'flex'; loading.textContent = 'compiling WebGL2 module…';
+  initIgeek({ locateFile: function(p){ return '/static/' + p; } }).then(function(m){
+    mod = m;
+    if(!mod._igb_init_gl()){ loading.textContent = 'WebGL2 context init failed (needs a WebGL2-capable browser)'; return; }
+    mod._igb_set_camera(VIEWS.vista.yaw, VIEWS.vista.pitch, 4, 0, 0, 0.5);
+    resize(); bind();
+    reloadTraces();
+    requestAnimationFrame(tick);
+  }).catch(function(e){ loading.textContent = 'WASM module failed to load: ' + e.message; });
+})();
+</script>
+
+</body>
+</html>

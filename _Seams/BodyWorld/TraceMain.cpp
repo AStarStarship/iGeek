@@ -31,8 +31,8 @@
 #define _iGeekBikeWorldRelease			32
 #define _iGeekCarWorldCore			33
 #define _iGeekCarWorldRelease			34
-#define _iGeekPsiArmWorldCore			35
-#define _iGeekPsiArmWorldRelease			36
+#define _iGeekArmCore			35
+#define _iGeekArmRelease			36
 #define _iGeekClassicalCore			37
 #define _iGeekClassicalRelease			38
 #define _iGeekClassicalSearch			39

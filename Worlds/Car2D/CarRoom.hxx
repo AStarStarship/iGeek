@@ -40,6 +40,20 @@ BOL ACarRoom::SetCommand(TCarRoomCommand& command) {
          TDicInsert<CHA, CHC, ISC, ISC, DTB, IUC>(floor, k_thr,   _::_FPD, IUW(*TRef<IUW>(&command.control.throttle))) >= 0 &&
          TDicInsert<CHA, CHC, ISC, ISC, DTB, IUC>(floor, k_brk,   _::_FPD, IUW(*TRef<IUW>(&command.control.brake))) >= 0;
 }
+namespace {
+/* TDicValue_NC forms base + map[index] with no bounds check, so a tombstone or
+   absent offset (-1) hands back a pointer one byte before the Floor -- the
+   misaligned const ISC read UBSan reports at ReadCommand. Only the caller knows
+   the Floor's byte size, so validate the returned address against it here. */
+inline const void* ACarRoomValue(const auto* floor, ISC index) {
+  if (index < 0 || index >= ISC(floor->values.map.count)) return _NilP;
+  const void* value = TDicValue_NC<CHA, CHC, ISC, ISC, DTB, IUC>(floor, index);
+  const IUA* base = TRef<const IUA>(floor);
+  const IUA* at = TRef<const IUA>(value);
+  if (at < base || at >= base + floor->values.bytes) return _NilP;
+  return value;
+}
+}  // namespace
 BOL ACarRoom::ReadCommand(TCarRoomCommand& command) {
   const auto* floor = Floor();
   CHA k_ver[]   = {'v','e','r',0};
@@ -57,24 +71,31 @@ BOL ACarRoom::ReadCommand(TCarRoomCommand& command) {
       types[4] != _FPD || types[5] != _FPD || types[6] != _FPD)
     return false;
   ISC idx;
+  const void* value;
   idx = TDicFind<CHA, CHC, ISC, ISC, DTB, IUC>(floor, k_ver);
-  if (idx < 0) return false;
-  command.version = *TRef<const ISC>(TDicValue_NC<CHA, CHC, ISC, ISC, DTB, IUC>(floor, idx));
+  value = idx < 0 ? _NilP : ACarRoomValue(floor, idx);
+  if (!value) return false;
+  command.version = *TRef<const ISC>(value);
   idx = TDicFind<CHA, CHC, ISC, ISC, DTB, IUC>(floor, k_mode);
-  if (idx < 0) return false;
-  command.mode = *TRef<const ISC>(TDicValue_NC<CHA, CHC, ISC, ISC, DTB, IUC>(floor, idx));
+  value = idx < 0 ? _NilP : ACarRoomValue(floor, idx);
+  if (!value) return false;
+  command.mode = *TRef<const ISC>(value);
   idx = TDicFind<CHA, CHC, ISC, ISC, DTB, IUC>(floor, k_act);
-  if (idx < 0) return false;
-  command.action = *TRef<const ISC>(TDicValue_NC<CHA, CHC, ISC, ISC, DTB, IUC>(floor, idx));
+  value = idx < 0 ? _NilP : ACarRoomValue(floor, idx);
+  if (!value) return false;
+  command.action = *TRef<const ISC>(value);
   idx = TDicFind<CHA, CHC, ISC, ISC, DTB, IUC>(floor, k_steer);
-  if (idx < 0) return false;
-  command.control.steer = *TRef<const FPD>(TDicValue_NC<CHA, CHC, ISC, ISC, DTB, IUC>(floor, idx));
+  value = idx < 0 ? _NilP : ACarRoomValue(floor, idx);
+  if (!value) return false;
+  command.control.steer = *TRef<const FPD>(value);
   idx = TDicFind<CHA, CHC, ISC, ISC, DTB, IUC>(floor, k_thr);
-  if (idx < 0) return false;
-  command.control.throttle = *TRef<const FPD>(TDicValue_NC<CHA, CHC, ISC, ISC, DTB, IUC>(floor, idx));
+  value = idx < 0 ? _NilP : ACarRoomValue(floor, idx);
+  if (!value) return false;
+  command.control.throttle = *TRef<const FPD>(value);
   idx = TDicFind<CHA, CHC, ISC, ISC, DTB, IUC>(floor, k_brk);
-  if (idx < 0) return false;
-  command.control.brake = *TRef<const FPD>(TDicValue_NC<CHA, CHC, ISC, ISC, DTB, IUC>(floor, idx));
+  value = idx < 0 ? _NilP : ACarRoomValue(floor, idx);
+  if (!value) return false;
+  command.control.brake = *TRef<const FPD>(value);
   return Valid(command);
 }
 void ACarRoom::Snapshot(ISC mode, FPC reward) {

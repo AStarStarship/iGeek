@@ -54,6 +54,15 @@ inline const CHA* Core(const CHA* args) {
   _DCheck(m.seam_number == _iGeekTerminalWorldCore,
          "seam_number == _iGeekTerminalWorldCore");
 #endif
+  // --- Manifest v2 typed spaces on the real world manifest (Draft 7 §3) --
+  _DCheck(m.manifest_version == ISC(2), "manifest_version == 2");
+  _DCheck(m.action_space_kind == ManifestActionDiscrete,
+         "action_space_kind == Discrete");
+  _DCheck(m.observation_dtype == ManifestObsFPC,
+         "observation_dtype == FPC");
+  _DCheck(m.agents_per_env == ISC(1), "agents_per_env == 1");
+  _DCheck(m.world_state_bytes == ISC(sizeof(TTerminalState)),
+         "world_state_bytes == sizeof(TTerminalState)");
 
   // --- 2. The Room + the JSON manifest on wall 0 (the standardized
   //     manifest/config wall). The Room IS the Environment (AStarCale) —
@@ -114,8 +123,19 @@ inline const CHA* Core(const CHA* args) {
            "JSON action_count == 6");
     _DCheck(ManifestGetFloat(d, "reward_low", &f) && f == FPC(-1.0),
            "JSON reward_low == -1.0");
-    _DCheck(ManifestGetInt(d, "manifest_version", &n) && n == ISC(1),
-           "JSON manifest_version == 1");
+    _DCheck(ManifestGetInt(d, "manifest_version", &n) && n == ISC(2),
+           "JSON manifest_version == 2");
+    _DCheck(ManifestGetInt(d, "action_space_kind", &n) &&
+             n == ManifestActionDiscrete,
+           "JSON action_space_kind == Discrete");
+    _DCheck(ManifestGetInt(d, "observation_dtype", &n) &&
+             n == ManifestObsFPC,
+           "JSON observation_dtype == FPC");
+    _DCheck(ManifestGetInt(d, "agents_per_env", &n) && n == ISC(1),
+           "JSON agents_per_env == 1");
+    _DCheck(ManifestGetInt(d, "world_state_bytes", &n) &&
+             n == ISC(sizeof(TTerminalState)),
+           "JSON world_state_bytes == sizeof(TTerminalState)");
   }
 
   // --- 3. Round-trip: JSON Dic back to a fresh POD. --------------------
@@ -140,6 +160,12 @@ inline const CHA* Core(const CHA* args) {
              rt.reward_high == m.reward_high &&
              rt.reward_higher_is_better == m.reward_higher_is_better,
            "rt float/bool fields match");
+    _DCheck(rt.action_space_kind == m.action_space_kind &&
+             rt.action_dim == m.action_dim &&
+             rt.observation_dtype == m.observation_dtype &&
+             rt.agents_per_env == m.agents_per_env &&
+             rt.world_state_bytes == m.world_state_bytes,
+           "rt v2 typed-space fields match");
   }
 
   // --- 4. The JSON dump (human-inspectable). ---------------------------
@@ -201,6 +227,86 @@ inline const CHA* Core(const CHA* args) {
     env.Actions()[0] = ISC(5);          //< CmdCharExit
     env.StepBatch();
     _DCheck(env.Terminals()[0] == FPC(1.0f), "exit ends the episode");
+  }
+
+
+  // --- 7. Manifest v2 typed action spaces (Draft 7 §3). ---------------
+  {
+    EnvironmentManifest v2;
+    EnvironmentManifestInit(&v2);
+    _DCheck(v2.manifest_version == ISC(1), "v2 init defaults to version 1");
+    _DCheck(v2.action_space_kind == ManifestActionDiscrete,
+           "v2 default action space == Discrete");
+    _DCheck(v2.observation_dtype == ManifestObsFPC,
+           "v2 default observation dtype == FPC");
+    _DCheck(v2.agents_per_env == ISC(1) && v2.world_state_bytes == ISC(0),
+           "v2 default agents_per_env=1 world_state_bytes=0");
+
+    // A valid ContinuousBox v2 manifest (the BodyWorld/Bando2D shape).
+    TSPrint(v2.name, ISW(ManifestNameLen), "cartpole");
+    TSPrint(v2.version, ISW(ManifestVersionLen), "2.0");
+    TSPrint(v2.modality, ISW(ManifestModalityLen), "vector");
+    TSPrint(v2.world_name, ISW(ManifestWorldLen), "CartWorld");
+    v2.domain = ManifestDomainRobotics;
+    v2.determinism = ManifestDeterminismSeeded;
+    v2.observation_count = ISC(4);
+    v2.action_count = ISC(1);
+    v2.max_episode_steps = ISC(200);
+    v2.environment_count_max = ISC(64);
+    _DCheck(EnvironmentManifestValidate(&v2),
+           "populated v1 manifest still validates after v2 fields added");
+    v2.manifest_version = ISC(2);
+    v2.action_space_kind = ManifestActionContinuousBox;
+    v2.action_dim = ISC(1);
+    v2.action_low[0] = FPC(-1.0);
+    v2.action_high[0] = FPC(1.0);
+    v2.agents_per_env = ISC(2);
+    v2.world_state_bytes = ISC(64);
+    _DCheck(EnvironmentManifestValidate(&v2),
+           "valid v2 ContinuousBox manifest validates");
+
+    // Bad v2: lower bound above upper bound.
+    EnvironmentManifest bad2 = v2;
+    bad2.action_low[0] = FPC(2.0);
+    bad2.action_high[0] = FPC(1.0);
+    _DCheck(!EnvironmentManifestValidate(&bad2),
+           "v2 ContinuousBox low > high fails validation");
+
+    // Bad v2: MultiDiscrete with zero sub-actions.
+    EnvironmentManifest bad3 = v2;
+    bad3.action_space_kind = ManifestActionMultiDiscrete;
+    bad3.action_dim = ISC(0);
+    _DCheck(!EnvironmentManifestValidate(&bad3),
+           "v2 MultiDiscrete action_dim=0 fails validation");
+
+    // The v2 scalars cross the JSON bridge (Draft 7 §3).
+    ::ADic<DIC_D, ManifestDicBytesInit> v2_adic;
+    ManifestDic* v2_dic = v2_adic.This();
+    _DCheck(!IsError(v2_dic), "v2 manifest dic (ADic) allocated");
+    _DCheck(EnvironmentManifestToDic(&v2, v2_dic), "v2 POD -> dic bridge ok");
+    ISC n2 = ISC(-1);
+    _DCheck(ManifestGetInt(v2_dic, "action_space_kind", &n2) &&
+             n2 == ManifestActionContinuousBox,
+           "JSON action_space_kind == ContinuousBox");
+    _DCheck(ManifestGetInt(v2_dic, "action_dim", &n2) && n2 == ISC(1),
+           "JSON action_dim == 1");
+    _DCheck(ManifestGetInt(v2_dic, "agents_per_env", &n2) && n2 == ISC(2),
+           "JSON agents_per_env == 2");
+    _DCheck(ManifestGetInt(v2_dic, "world_state_bytes", &n2) && n2 == ISC(64),
+           "JSON world_state_bytes == 64");
+
+    // Manifest-driven slab layout (Draft 7 §1.1 + §3).
+    GymSlabLayout L2 = GymSlabLayoutCompute(v2, ISC(1024));
+    _DCheck(L2.env_count == ISC(1024) && L2.total_agents == ISC(2048),
+           "slab: 1024 envs x 2 agents = 2048 agents");
+    _DCheck((L2.observation_offset % ISX(64)) == ISX(0) &&
+             (L2.action_offset % ISX(64)) == ISX(0) &&
+             (L2.world_state_offset % ISX(64)) == ISX(0) &&
+             (L2.total_bytes % ISX(64)) == ISX(0),
+           "slab: all region offsets 64-byte aligned");
+    _DCheck(L2.world_state_offset < L2.total_bytes &&
+             (L2.total_bytes - L2.world_state_offset) >= ISX(1024 * 64),
+           "slab: world_state region holds 1024 x 64 bytes");
   }
 
   return _NilP;

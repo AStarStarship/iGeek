@@ -1,5 +1,5 @@
 // Copyright AStarship <https://astarship.net>.
-// Metrics.hxx — implementations of the qualia measurement protocol
+// Metrics.hxx — implementations of the measurement protocol
 // primitives (BehaviorMetrics, StateRecord(Set), LinearProbe).
 #pragma once
 #ifndef _iGeekMetricsHXX

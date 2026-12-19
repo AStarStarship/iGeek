@@ -49,10 +49,38 @@ enum {
   ManifestDeterminismUnknown,
 };
 
+/* Action-space kind (manifest v2, Draft 7 §3). A world declares exactly one;
+   it fixes how the flat action slab is interpreted and how the policy head
+   is shaped. v1 manifests are implicitly ManifestActionDiscrete. */
+enum {
+  ManifestActionDiscrete = 0,    //< One categorical over action_count.
+  ManifestActionMultiDiscrete,   //< action_dim categoricals, nvec per dim.
+  ManifestActionContinuousBox,   //< action_dim continuous in [low, high].
+  ManifestActionKindInvalid,
+};
+
+/* Observation dtype (manifest v2). The slab is reinterpreted accordingly so
+   one Gym loop can serve float and integer observations without a virtual
+   per-step dispatch. */
+enum {
+  ManifestObsFPC = 0,  //< Observation elements are FPC (float32).
+  ManifestObsIUA,      //< Observation elements are IUA (uint32).
+};
+
+/* Maximum action dimension for MultiDiscrete / ContinuousBox (manifest v2).
+   Fixed so the manifest stays a trivially-copyable POD with no heap. */
+enum { ManifestActionDimMax = 16 };
+
 /* The Gym manifest: a fixed-size POD describing what is in the Room.
    Stored in the Room's Floor (the ASCII List), written by the World at
    init, read by the agent on join. NOT a YAML file — a contiguous block
-   of typed data in the Room's memory. */
+   of typed data in the Room's memory.
+
+   Manifest v1 is the first 17 fields. Manifest v2 appends the typed
+   action/observation-space descriptors below; a v1 manifest (version 1)
+   leaves them at the EnvironmentManifestInit defaults and validates
+   unchanged, so every existing world keeps working. A v2 manifest
+   (version >= 2) is additionally validated field-by-field. */
 struct EnvironmentManifest {
   CHA name[ManifestNameLen];
   CHA version[ManifestVersionLen];
@@ -71,6 +99,19 @@ struct EnvironmentManifest {
   CHA world_name[ManifestWorldLen];
   ISC seam_number;
   ISC manifest_version;
+
+  /* --- Manifest v2 typed spaces (Draft 7 §3) ---------------------------
+  Defaults preserve v1 semantics: Discrete actions, FPC observations, one
+  agent per env, no private per-env world state. These fields drive
+  GymSlabLayoutCompute and the manifest JSON. */
+  ISC action_space_kind;              //< ManifestAction*
+  ISC action_dim;                     //< Continuous dims / discrete sub-actions.
+  ISC action_nvec[ManifestActionDimMax];   //< MultiDiscrete per-dim counts.
+  FPC action_low[ManifestActionDimMax];    //< ContinuousBox lower bound.
+  FPC action_high[ManifestActionDimMax];   //< ContinuousBox upper bound.
+  ISC observation_dtype;              //< ManifestObs*
+  ISC agents_per_env;                 //< Agents sharing one env (default 1).
+  ISC world_state_bytes;              //< Per-env private state size (0 = none).
 };
 
 /* Total tuples: 12 scalars + 5 strings (each field stored as _CHA chars). */

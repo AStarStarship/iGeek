@@ -75,13 +75,37 @@ class Policy {
       TensorFPC advantages, TensorFPC old_logp, TensorFPC values, 
       TensorFPC returns, TensorFPC& grad_logits, TensorFPC& grad_value) = 0;
 
+  /* Extended backward with the PPO coefficients wired in (additive: policies
+     that only implement Backward keep their exact numerics via the default):
+     - ent_coef: entropy bonus — the surrogate includes -ent_coef * H and the
+       entropy gradient dH/dlogits is folded into grad_logits.
+     - vf_coef: scales the value-head gradient.
+     - vf_clip_eps: PPO value clipping — clip the value prediction against
+       old_values by +-vf_clip_eps before forming the value gradient.
+     Default delegates to Backward (coefficients ignored). */
+  virtual void BackwardAdv(TensorFPC logits, const ISC* actions,
+      TensorFPC advantages, TensorFPC old_logp, TensorFPC values,
+      TensorFPC returns, TensorFPC& grad_logits, TensorFPC& grad_value,
+      FPC ent_coef, FPC vf_coef, FPC vf_clip_eps, TensorFPC old_values) {
+    Backward(logits, actions, advantages, old_logp, values, returns,
+             grad_logits, grad_value);
+    (void)ent_coef; (void)vf_coef; (void)vf_clip_eps; (void)old_values;
+  }
+
   /* Learn rate (Adam/lr). vectorized-batch: the PPO kernel exposes lr. */
   virtual void SetLearnRate(FPC lr) { lr_ = lr; }
   FPC LearnRate() { return lr_; }
 
+  /* PPO clip epsilon used by Backward when it forms the probability ratio.
+  1.0 disables clipping (the legacy gradient); the PPO loop lowers it when
+  corrected training is switched on. */
+  virtual void SetClipEps(FPC eps) { clip_eps_ = eps; }
+  FPC ClipEps() { return clip_eps_; }
+
  protected:
 
   FPC lr_;
+  FPC clip_eps_ = 1.0f;
 };
 
 /* Concrete compact transformer policy (milestone M3/M4). Declared here

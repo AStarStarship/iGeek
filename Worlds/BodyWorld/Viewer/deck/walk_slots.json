@@ -1,0 +1,1 @@
+{"gym_env_max":8,"frames_total":7834,"admissions":4,"evicted":0,"runs":[{"agent_id":0,"name":"walker_0","from":0,"to":7834,"state":2,"state_to":2},{"agent_id":1,"name":"walker_1","from":0,"to":7834,"state":2,"state_to":2},{"agent_id":2,"name":"walker_2","from":0,"to":7834,"state":2,"state_to":2},{"agent_id":3,"name":"walker_3","from":0,"to":7834,"state":2,"state_to":2}]}

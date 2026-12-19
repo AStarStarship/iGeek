@@ -22,7 +22,7 @@ Migrated 2026-10-07 to the latest ASCIICrabs API:
   ../ASCIICrabs/AGENT_PLAN.md.
 - `STA*` (dead type; in memory `const CHA*`) replaced with `const CHA*`.
 - `FPC` (float32) is the per-step scalar reward — matches the fused-kernel
-  `Agent.rewards` and the Qualia plan's "single scalar reward" decision.
+  `Agent.rewards` and the measurement plan's "single scalar reward" decision.
 */
 class Environment {
  public:
