@@ -8,7 +8,7 @@ scientific computing.
 
 ## Dependencies — in-house, C++ only
 
-**Hard rule: C++, ASCIICrabs, CrabsTK and iGeek only.** No exception for
+**Hard rule: C++, ASCIICrabs, CrabsTK, SubsecondDb and iGeek only.** No exception for
 convenience, for a compelling demo, for a library "everyone uses", or for a
 dependency something else already pulls in. Third-party code is admitted only
 when 100% required by hardware or toolchain, with the Captain's sign-off, and
@@ -28,6 +28,26 @@ world code may depend on them, and they are ported to the native stack before
 being treated as product. One shared password lives in `~/igeek.env`
 (`SINGLE_USER_PASSWORD=...`); servers bind `0.0.0.0` on ports 6000+ in
 alphabetical world order.
+
+### Cross-repo references — the open-source set (Captain's rule, 2026-12-19)
+
+This repo is open-source. Cross-repo references are allowed only along these
+edges, and only for the four projects named:
+
+| Repo | May reference |
+|---|---|
+| iGeek | SubsecondDb, CrabsTK, ASCIICrabs |
+| CrabsTK | SubsecondDb, ASCIICrabs |
+| ASCIICrabs | nothing — self-contained |
+| SubsecondDb | iGeek, CrabsTK, ASCIICrabs |
+
+Everything outside that table is closed-source. No closed-source project may be
+named or referenced here — not the product, research programme, model or
+checkpoint name, patent material, internal plan, internal host, IP or port — in
+code, comments, docs, fixtures, traces, screenshots, target or test names,
+branch names or commit messages. Default is deny: if a name is not one of the
+four repos above, it does not belong in this tree. Where a planning document
+says otherwise, this rule wins; report the conflict instead of following it.
 
 ## Kanban board
 
@@ -179,6 +199,8 @@ authoritative term list is outside the tree at
 `~/.config/igeek-ipsweep/tokens.txt`; never copy it into a repository, an issue
 or a transcript. If a private name is already committed, removing it later does
 not unpublish it — report it to the Captain instead of scrubbing it quietly.
+The open-source set and the closed-source silence rule in Dependencies
+§Cross-repo references bind every file, fixture and message in this repo.
 
 1. **Publish from an allowlist, never a denylist.** The release carries only
    paths named in `_Spec/PUBLISH_ALLOW.txt` (public design docs, templates, the
