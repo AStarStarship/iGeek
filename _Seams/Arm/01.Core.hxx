@@ -141,13 +141,13 @@ ISC RunAllTests() {
 inline const CHA* Core(const CHA* args) {
 #if _Seam >= _iGeekArmCore
   _ATestBegin;
-  _DROut(Headingf("Testing PsiArmWorld (6-DOF UR5e-class)..."));
+  _DROut(Headingf("Testing ArmWorld (6-DOF UR5e-class)..."));
   ISC result = RunAllTests();
   if (result) {
     _DROut("\n\nARMWORLD6_TESTS FAILED: " << failures);
     return "ARMWORLD6_FAIL: RunAllTests reported failures";
   }
-  _DROut("\nPsiArmWorld core suite clean");
+  _DROut("\nArmWorld core suite clean");
 #endif
   return _NilP;
 }

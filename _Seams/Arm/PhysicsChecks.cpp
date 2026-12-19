@@ -87,6 +87,6 @@ int main() {
            (unsigned long long)env.Metrics().collision_free_frames,
            (unsigned long long)env.Metrics().collisions);
   }
-  printf("psiarmworld failures=%d\n", failures);
+  printf("armworld failures=%d\n", failures);
   return failures ? 1 : 0;
 }

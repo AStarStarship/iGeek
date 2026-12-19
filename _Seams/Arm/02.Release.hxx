@@ -1,5 +1,5 @@
 // Copyright AStarship <https://astarship.net>.
-// PsiArmWorld release seam = headless 6-DOF settle: build a procedural scene,
+// ArmWorld release seam = headless 6-DOF settle: build a procedural scene,
 // draw a solvable start/goal pair, execute the PD plant toward the goal and
 // verify the plant advanced, stayed finite and reports collision telemetry.
 // The windowed presentation is the Arm2D-style CrabsTK demo layer, added when
@@ -18,7 +18,7 @@ using namespace ::CTK;
 inline const CHA* Release(const CHA* args) {
 #if _Seam >= _iGeekArmRelease
   _ATestBegin;
-  _DROut(Headingf("PsiArmWorld release seam (6-DOF plant settle)..."));
+  _DROut(Headingf("ArmWorld release seam (6-DOF plant settle)..."));
   AArmWorldEnv env(ArmPillarForest, 7);
   _DCheck(env.TaskValid(), "solvable start/goal pair exists");
   for (ISC i = 0; i < 4000 && !env.Settled(0.02); ++i) env.StepTowardGoal();
@@ -31,7 +31,7 @@ inline const CHA* Release(const CHA* args) {
         << " max_tip_speed=" << env.Metrics().max_tip_speed
         << " collision_free=" << env.Metrics().collision_free_frames
         << " collisions=" << env.Metrics().collisions
-        << "\nPsiArmWorld release clean");
+        << "\nArmWorld release clean");
 #endif
   return _NilP;
 }

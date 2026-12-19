@@ -58,7 +58,6 @@ cmake --build <build-dir> -j8
   |---|---|---|
   | `ArmPhysicsChecks` | `_Seams/ArmWorld2D/PhysicsChecks.cpp` | `_Seams/Arm2D/` |
   | `BoatHeadless` | `Worlds/BoatWorld/BoatHeadless.cpp` | `Worlds/Boat/` |
-  | `PsiArmWorldChecks` | `Worlds/Arm/PsiArmWorld.hxx` | `Worlds/Arm/` |
 
   Fix the paths in `_Seams/CMakeLists.txt` and the wrapper files when you touch
   them; do not delete a target to get a green build.

@@ -38,9 +38,9 @@ modules:
   - name: CarWorld
     folder: ./CarWorld
     label: "CarWorld module"
-  - name: PsiArmWorld
-    folder: ./PsiArmWorld
-    label: "PsiArmWorld module"
+  - name: ArmWorld
+    folder: ./Arm
+    label: "ArmWorld module"
   - name: CardsWorld
     folder: ./CardsWorld
     label: "CardsWorld module"

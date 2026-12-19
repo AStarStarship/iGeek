@@ -74,10 +74,10 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ArmPhysicsChecks.cpp"
 add_executable(ArmPhysicsChecks "${CMAKE_CURRENT_BINARY_DIR}/ArmPhysicsChecks.cpp")
 add_test(NAME ArmPhysicsChecks COMMAND ArmPhysicsChecks)
 
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/PsiArmWorldChecks.cpp"
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ArmWorldChecks.cpp"
      "${ARM_PRELUDE}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/../Worlds/Arm/ArmWorld.hxx\"\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/Arm/PhysicsChecks.cpp\"\n")
-add_executable(PsiArmWorldChecks "${CMAKE_CURRENT_BINARY_DIR}/PsiArmWorldChecks.cpp")
-add_test(NAME PsiArmWorldChecks COMMAND PsiArmWorldChecks)
+add_executable(ArmWorldChecks "${CMAKE_CURRENT_BINARY_DIR}/ArmWorldChecks.cpp")
+add_test(NAME ArmWorldChecks COMMAND ArmWorldChecks)
 
 # --- BoatWorld headless ----------------------------------------------------
 # Same single-TU rule as ArmHeadless: the sim and a throughput benchmark in one

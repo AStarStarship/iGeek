@@ -1,15 +1,15 @@
-# _Seams.yaml — PsiArmWorld module seams (6-DOF UR5e-class arm).
+# _Seams.yaml — ArmWorld module seams (6-DOF UR5e-class arm).
 # Must list exactly the .hxx units present in this folder; the
 # contiguous global seam numbering is derived from module order in
 # the root _Seams.yaml.
 
-engine: ["../../Worlds/Arm/PsiArmWorld.hxx"]
+engine: ["../../Worlds/Arm/ArmWorld.hxx"]
 seams:
   - name: _iGeekArmCore
     depends: [_iGeekCore]
     file: 01.Core.hxx
-    label: "Testing PsiArmWorld core..."
+    label: "Testing ArmWorld core..."
   - name: _iGeekArmRelease
     depends: [_iGeekArmCore]
     file: 02.Release.hxx
-    label: "Testing PsiArmWorld release..."
+    label: "Testing ArmWorld release..."
